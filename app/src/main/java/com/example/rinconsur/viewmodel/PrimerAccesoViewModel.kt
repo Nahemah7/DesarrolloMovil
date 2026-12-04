@@ -89,8 +89,12 @@ class PrimerAccesoViewModel(application: Application) : AndroidViewModel(applica
                             idPregunta = revisado.idPregunta!!,
                             respuesta = revisado.respuesta
                         )
-                        if (guardado) perfil = persona.perfil
-                        else mensaje = "No pudimos guardar en el teléfono. Inténtalo otra vez."
+                        if (guardado) {
+                            com.example.rinconsur.data.remoto.RepositorioRecuperacionRemoto(
+                                direccion.leer(), token
+                            ).guardarPreguntas(listOf(revisado.idPregunta!! to revisado.respuesta))
+                            perfil = persona.perfil
+                        } else mensaje = "No pudimos guardar en el teléfono. Inténtalo otra vez."
                     }
                     respuesta.code() == 400 -> mensaje = "La clave no cumple los requisitos: revísala y vuelve a intentar."
                     respuesta.code() == 401 -> mensaje = "Tu sesión venció. Vuelve a entrar."

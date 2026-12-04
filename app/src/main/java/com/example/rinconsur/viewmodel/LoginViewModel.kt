@@ -39,6 +39,14 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     init {
         val guardado = sesion.leer()
         if (guardado > 0) _usuario.value = repositorio.colaboradorPorId(guardado)
+        sincronizarPadron()
+    }
+
+    fun sincronizarPadron() {
+        if (token.leer() == null) return
+        TrabajoDeFondo.alcance.launch {
+            com.example.rinconsur.data.remoto.SincronizadorPadron(repositorio, token, direccion).traer()
+        }
     }
 
     fun onRutCambia(valor: String) {
@@ -57,13 +65,10 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         val rutEscrito = _uiState.value.rut
         val clave = _uiState.value.clave
 
-        if (Rut.validar(rutEscrito) != null) {
+        val problema = Rut.validar(rutEscrito)
+        if (problema != null) {
             _uiState.update {
-                it.copy(
-                    errorRut = "El RUT no es válido. Revísalo y escríbelo de nuevo.",
-                    errorClave = null,
-                    errorGeneral = null
-                )
+                it.copy(errorRut = problema, errorClave = null, errorGeneral = null)
             }
             return null
         }
@@ -110,6 +115,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         val perfilLocal = entrar()
         if (perfilLocal != null) {
             onListo(perfilLocal, _usuario.value?.debeCambiarClave == true)
+            sincronizarPadron()
             return
         }
         if (_uiState.value.errorGeneral == CREDENCIALES) {

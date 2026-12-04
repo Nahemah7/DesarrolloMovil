@@ -16,6 +16,23 @@ interface ApiAutenticacion {
     @GET("api/auth/preguntas")
     suspend fun preguntas(): Response<okhttp3.ResponseBody>
 
+    @GET("api/auth/preguntas/{rut}")
+    suspend fun preguntasDe(
+        @retrofit2.http.Header("Authorization") autorizacion: String,
+        @Path("rut") rut: String
+    ): Response<List<Int>>
+
+    @POST("api/auth/recuperar")
+    suspend fun recuperar(
+        @Body cuerpo: Map<String, Any>
+    ): Response<Unit>
+
+    @retrofit2.http.PUT("api/auth/preguntas")
+    suspend fun guardarPreguntas(
+        @retrofit2.http.Header("Authorization") autorizacion: String,
+        @Body cuerpo: Map<String, Any>
+    ): Response<Unit>
+
     @retrofit2.http.PUT("api/auth/clave")
     suspend fun cambiarClave(
         @retrofit2.http.Header("Authorization") autorizacion: String,
@@ -37,6 +54,11 @@ interface ApiUsuarios {
         @Path("id") id: Int,
         @Body cuerpo: Map<String, Any>
     ): Response<UsuarioRemoto>
+
+    @GET("api/usuarios/padron")
+    suspend fun padron(
+        @retrofit2.http.Header("Authorization") autorizacion: String
+    ): Response<List<UsuarioRemoto>>
 
     @GET("api/usuarios/observadores")
     suspend fun observadores(

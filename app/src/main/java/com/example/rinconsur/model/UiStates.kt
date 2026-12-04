@@ -191,7 +191,8 @@ data class RecuperarUiState(
     val errorRespuestas: String? = null,
     val errorClave: String? = null,
     val errorRepetir: String? = null,
-    val errorGeneral: String? = null
+    val errorGeneral: String? = null,
+    val consultando: Boolean = false
 )
 
 data class PerfilUiState(

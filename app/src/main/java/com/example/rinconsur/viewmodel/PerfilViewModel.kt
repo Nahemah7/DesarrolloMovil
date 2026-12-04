@@ -224,6 +224,15 @@ class PerfilViewModel(application: Application) : AndroidViewModel(application) 
             return false
         }
         repositorio.guardarRespuestas(p.id, p.rut, pares)
+        val guardado = tokens.leer()
+        android.util.Log.d("PUBLICAR", "token=" + (guardado != null) + " pares=" + pares + " dir=" + direccion.leer())
+        if (guardado != null) {
+            com.example.rinconsur.data.remoto.TrabajoDeFondo.alcance.launch {
+                val ok = com.example.rinconsur.data.remoto.RepositorioRecuperacionRemoto(direccion.leer(), guardado)
+                    .guardarPreguntas(pares)
+                android.util.Log.d("PUBLICAR", "resultado=" + ok)
+            }
+        }
         _uiState.update {
             it.copy(tienePreguntas = true, respuestas = emptyMap(), avisoPreguntas = "Tu pregunta quedó guardada.")
         }

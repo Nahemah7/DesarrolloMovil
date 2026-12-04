@@ -60,7 +60,7 @@ fun PantallaRecuperar(onVolver: () -> Unit) {
                         onValorCambia = vm::onRutCambia,
                         etiqueta = "RUT",
                         error = estado.errorRut,
-                        marcador = "19.876.345-4"
+                        marcador = "Ej: 12.345.678-9"
                     )
                     BloqueAviso(estado.errorGeneral)
                     Spacer(Modifier.height(Dimens.espacioMedio))

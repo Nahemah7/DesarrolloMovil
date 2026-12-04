@@ -115,7 +115,7 @@ fun PantallaLogin(onEntrar: (PerfilUsuario, Boolean) -> Unit) {
                         onValorCambia = vm::onRutCambia,
                         etiqueta = "RUT",
                         error = estado.errorRut,
-                        marcador = "19.876.345-4",
+                        marcador = "Ej: 12.345.678-9",
                         icono = Icons.Filled.Person,
                         etiquetaArriba = true
                     )

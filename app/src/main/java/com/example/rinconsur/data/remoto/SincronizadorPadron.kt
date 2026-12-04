@@ -11,7 +11,7 @@ class SincronizadorPadron(
     suspend fun traer(): Int {
         val guardado = tokens.leer() ?: return 0
         val cuentas = try {
-            val respuesta = ClienteRemoto(direccion.leer()).usuarios.observadores("Bearer " + guardado)
+            val respuesta = ClienteRemoto(direccion.leer()).usuarios.padron("Bearer " + guardado)
             if (!respuesta.isSuccessful) return 0
             respuesta.body() ?: return 0
         } catch (e: Exception) {
