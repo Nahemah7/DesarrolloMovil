@@ -16,15 +16,15 @@ class RepositorioUsuariosRemoto(direccion: String, token: String) {
         genero: Genero,
         activo: Boolean
     ): Boolean = try {
-        val cuerpo = mapOf(
-            "nombres" to datos.nombres,
-            "apellidoPaterno" to datos.apellidoPaterno,
-            "apellidoMaterno" to datos.apellidoMaterno.orEmpty(),
-            "correo" to datos.correo,
-            "telefono" to datos.telefono.orEmpty(),
-            "genero" to genero.codigo,
-            "rol" to perfil.codigo,
-            "activo" to activo
+        val cuerpo = CuerpoEditarUsuario(
+            nombres = datos.nombres,
+            apellidoPaterno = datos.apellidoPaterno,
+            apellidoMaterno = datos.apellidoMaterno.orEmpty(),
+            correo = datos.correo,
+            telefono = datos.telefono.orEmpty(),
+            genero = genero.codigo,
+            rol = perfil.codigo,
+            activo = activo
         )
         val respuesta = cliente.usuarios.editar(autorizacion, idUsuario.toInt(), cuerpo)
         respuesta.isSuccessful

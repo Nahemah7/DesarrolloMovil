@@ -13,10 +13,10 @@ class RepositorioRecuperacionRemoto(direccion: String, token: String?) {
     }
 
     suspend fun recuperar(rut: String, respuestas: List<Pair<Long, String>>, clave: String): Int = try {
-        val cuerpo = mapOf(
-            "rut" to rut,
-            "respuestas" to respuestas.map { mapOf("idPregunta" to it.first.toInt(), "respuesta" to it.second) },
-            "claveNueva" to clave
+        val cuerpo = CuerpoRecuperacion(
+            rut = rut,
+            respuestas = respuestas.map { RespuestaRemota(it.first.toInt(), it.second) },
+            claveNueva = clave
         )
         cliente.autenticacion.recuperar(cuerpo).code()
     } catch (e: Exception) {
@@ -24,8 +24,8 @@ class RepositorioRecuperacionRemoto(direccion: String, token: String?) {
     }
 
     suspend fun guardarPreguntas(respuestas: List<Pair<Long, String>>): Boolean = try {
-        val cuerpo = mapOf(
-            "respuestas" to respuestas.map { mapOf("idPregunta" to it.first.toInt(), "respuesta" to it.second) }
+        val cuerpo = CuerpoPreguntas(
+            respuestas.map { RespuestaRemota(it.first.toInt(), it.second) }
         )
         cliente.autenticacion.guardarPreguntas(autorizacion, cuerpo).isSuccessful
     } catch (e: Exception) {

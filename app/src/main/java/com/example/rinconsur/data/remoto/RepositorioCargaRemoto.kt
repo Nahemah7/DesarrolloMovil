@@ -16,16 +16,16 @@ class RepositorioCargaRemoto(direccion: String, token: String) {
     }
 
     suspend fun guardar(carga: CargaDia): Boolean = try {
-        val cuerpo = mapOf(
-            "bloques" to carga.bloques.map { b ->
-                mapOf(
-                    "idBloque" to b.idBloque.toInt(),
-                    "ingresos" to (b.ingresosNumero ?: 0),
-                    "boletas" to (b.boletasNumero ?: 0),
-                    "detalle" to if (b.detallado) {
+        val cuerpo = CuerpoCarga(
+            carga.bloques.map { b ->
+                BloqueCargaRemoto(
+                    idBloque = b.idBloque.toInt(),
+                    ingresos = b.ingresosNumero ?: 0,
+                    boletas = b.boletasNumero ?: 0,
+                    detalle = if (b.detallado) {
                         b.detalle.mapKeys { it.key.toInt() }.mapValues { (it.value.trim().toIntOrNull() ?: 0) }
                     } else {
-                        emptyMap<Int, Int>()
+                        emptyMap()
                     }
                 )
             }

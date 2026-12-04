@@ -24,13 +24,13 @@ interface ApiAutenticacion {
 
     @POST("api/auth/recuperar")
     suspend fun recuperar(
-        @Body cuerpo: Map<String, Any>
+        @Body cuerpo: CuerpoRecuperacion
     ): Response<Unit>
 
     @retrofit2.http.PUT("api/auth/preguntas")
     suspend fun guardarPreguntas(
         @retrofit2.http.Header("Authorization") autorizacion: String,
-        @Body cuerpo: Map<String, Any>
+        @Body cuerpo: CuerpoPreguntas
     ): Response<Unit>
 
     @retrofit2.http.PUT("api/auth/clave")
@@ -52,7 +52,7 @@ interface ApiUsuarios {
     suspend fun editar(
         @retrofit2.http.Header("Authorization") autorizacion: String,
         @Path("id") id: Int,
-        @Body cuerpo: Map<String, Any>
+        @Body cuerpo: CuerpoEditarUsuario
     ): Response<UsuarioRemoto>
 
     @GET("api/usuarios/padron")
@@ -104,7 +104,7 @@ interface ApiMedicion {
     @POST("api/eventos")
     suspend fun registrarEvento(
         @retrofit2.http.Header("Authorization") autorizacion: String,
-        @Body cuerpo: Map<String, Any>
+        @Body cuerpo: CuerpoEvento
     ): Response<EventoRemoto>
 
     @retrofit2.http.PATCH("api/eventos/{codigo}/anular")
@@ -133,7 +133,7 @@ interface ApiMedicion {
     suspend fun guardarCarga(
         @retrofit2.http.Header("Authorization") autorizacion: String,
         @Path("fecha") fecha: String,
-        @Body cuerpo: Map<String, Any>
+        @Body cuerpo: CuerpoCarga
     ): Response<CargaRemota>
 
     @GET("api/sesiones")

@@ -9,12 +9,12 @@ class RepositorioEventoRemoto(direccion: String, token: String) {
     private val autorizacion = "Bearer " + token
 
     suspend fun registrar(evento: EventoDia): String? = try {
-        val cuerpo = mapOf(
-            "fechaInicio" to evento.fechaInicio,
-            "fechaFin" to evento.fechaFin,
-            "idTipoEvento" to evento.tipo.idTipo,
-            "idAcceso" to (evento.idAcceso?.toInt() ?: 0),
-            "descripcion" to evento.descripcion
+        val cuerpo = CuerpoEvento(
+            fechaInicio = evento.fechaInicio,
+            fechaFin = evento.fechaFin,
+            idTipoEvento = evento.tipo.idTipo.toInt(),
+            idAcceso = evento.idAcceso?.toInt(),
+            descripcion = evento.descripcion
         )
         val respuesta = cliente.medicion.registrarEvento(autorizacion, cuerpo)
         if (respuesta.isSuccessful) respuesta.body()?.codigo else null
