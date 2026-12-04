@@ -203,6 +203,49 @@ internal class UsuarioDao(private val helper: FlujoDbHelper) {
         return if (id > 0) id else null
     }
 
+    fun espejarPadron(cuentas: List<com.example.rinconsur.data.remoto.UsuarioRemoto>): Int {
+        val db = helper.writableDatabase
+        var cambios = 0
+        db.beginTransaction()
+        try {
+            for (c in cuentas) {
+                val rol = c.rol ?: continue
+                val perfil = PerfilUsuario.porCodigo(rol) ?: continue
+                val idRol = idRolDe(perfil) ?: continue
+                val rutCrudo = c.rut ?: continue
+                val rut = Rut.formatear(rutCrudo)
+                if (rut.isBlank()) continue
+                val genero = if ((c.genero ?: "F").equals("M", true)) Genero.MASCULINO else Genero.FEMENINO
+                val nombres = (c.nombres ?: "").trim().ifBlank { (c.nombre ?: "").trim() }
+                val apellido = (c.apellidoPaterno ?: "").trim().ifBlank { "-" }
+                val valores = ContentValues().apply {
+                    put("id_rol", idRol)
+                    put("nombres", nombres)
+                    put("apellido_paterno", apellido)
+                    put("cargo", (c.cargo ?: "").trim().ifBlank { perfil.etiqueta(genero) })
+                    put("correo", (c.correo ?: "").trim().lowercase())
+                    put("telefono", c.telefono?.trim()?.ifBlank { null })
+                    put("genero", genero.codigo)
+                    put("activo", if (c.activo != false) 1 else 0)
+                }
+                val existente = buscarColaboradorPorRut(rut)
+                if (existente != null) {
+                    db.update("usuario", valores, "id_usuario = ?", arrayOf(existente.id.toString()))
+                } else {
+                    valores.put("rut", rut)
+                    valores.put("password_hash", "!")
+                    valores.put("debe_cambiar_clave", 1)
+                    db.insert("usuario", null, valores)
+                }
+                cambios++
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        return cambios
+    }
+
     fun regenerarCodigo(idUsuario: Long, codigoHash: String, vence: String): Boolean {
         val valores = ContentValues().apply {
             put("password_hash", codigoHash)

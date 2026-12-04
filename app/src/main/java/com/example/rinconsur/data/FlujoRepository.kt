@@ -118,6 +118,9 @@ class FlujoRepository(context: Context) {
 
     fun idRemotoDeRegistro(idRegistro: Long): Long? = sesionDao.idRemotoDeRegistro(idRegistro)
 
+    fun espejarPadron(cuentas: List<com.example.rinconsur.data.remoto.UsuarioRemoto>): Int =
+        usuarioDao.espejarPadron(cuentas)
+
     fun ultimosRegistros(idSesion: Long, limite: Int = 8): List<Registro> =
         sesionDao.ultimosRegistros(idSesion, limite)
 

@@ -97,6 +97,9 @@ class SesionesViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             val desfase = reloj.sincronizar(direccion.leer())
             runCatching {
+                com.example.rinconsur.data.remoto.SincronizadorPadron(repositorio, token, direccion).traer()
+            }
+            runCatching {
                 com.example.rinconsur.data.remoto.SincronizadorAnulaciones(
                     com.example.rinconsur.data.remoto.AnulacionesPendientes(getApplication()), token, direccion
                 ).enviarPendientes()

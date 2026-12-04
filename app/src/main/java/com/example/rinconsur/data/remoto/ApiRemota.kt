@@ -29,6 +29,11 @@ interface ApiUsuarios {
         @retrofit2.http.Header("Authorization") autorizacion: String,
         @Body peticion: PeticionUsuarioNueva
     ): Response<UsuarioCreadoRemoto>
+
+    @GET("api/usuarios/observadores")
+    suspend fun observadores(
+        @retrofit2.http.Header("Authorization") autorizacion: String
+    ): Response<List<UsuarioRemoto>>
 }
 
 interface ApiCatalogos {
@@ -174,7 +179,9 @@ data class UsuarioRemoto(
     val telefono: String?,
     val genero: String?,
     val activo: Boolean?,
-    val debeCambiarClave: Boolean?
+    val debeCambiarClave: Boolean?,
+    val nombres: String? = null,
+    val apellidoPaterno: String? = null
 )
 
 data class PeticionUsuarioNueva(

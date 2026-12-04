@@ -303,5 +303,13 @@ private fun publicarPendientesAlAbrir(contexto: android.content.Context) {
                 com.example.rinconsur.data.remoto.CierresPendientes(contexto), tokens, direccion
             ).enviarPendientes()
         }
+        runCatching {
+            com.example.rinconsur.data.remoto.SincronizadorAnulaciones(
+                com.example.rinconsur.data.remoto.AnulacionesPendientes(contexto), tokens, direccion
+            ).enviarPendientes()
+        }
+        runCatching {
+            com.example.rinconsur.data.remoto.SincronizadorPadron(repositorio, tokens, direccion).traer()
+        }
     }
 }
