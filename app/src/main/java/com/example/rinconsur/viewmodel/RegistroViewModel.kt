@@ -23,6 +23,7 @@ class RegistroViewModel(application: Application) : AndroidViewModel(application
     private val sesion = SesionPreferencias(application)
     private val tokens = TokenPreferencias(application)
     private val direccion = DireccionServidor(application)
+    private val anulaciones = com.example.rinconsur.data.remoto.AnulacionesPendientes(application)
     private val sincronizador = Sincronizador(repositorio, tokens, direccion)
 
     private val idObservador: Long = sesion.leer()
@@ -158,7 +159,23 @@ class RegistroViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun anular(idRegistro: Long, motivo: String) {
+        val idRemoto = repositorio.idRemotoDeRegistro(idRegistro)
         repositorio.anularRegistro(idRegistro, motivo, idObservador)
+        if (idRemoto == null) {
+            refrescar(mensaje = "Registro anulado en este teléfono")
+            return
+        }
+        val guardado = tokens.leer()
+        if (guardado == null) {
+            anulaciones.guardar(idRemoto, motivo, idObservador)
+            refrescar(mensaje = "Anulado en este teléfono: se avisará al servidor cuando haya conexión")
+            return
+        }
+        com.example.rinconsur.data.remoto.TrabajoDeFondo.alcance.launch {
+            val enviada = com.example.rinconsur.data.remoto.RepositorioSesionesRemoto(direccion.leer(), guardado)
+                .anularRegistro(idRemoto, motivo)
+            if (!enviada) anulaciones.guardar(idRemoto, motivo, idObservador)
+        }
         refrescar(mensaje = "Registro anulado")
     }
 

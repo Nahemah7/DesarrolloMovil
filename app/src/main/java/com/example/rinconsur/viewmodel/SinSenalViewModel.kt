@@ -49,6 +49,9 @@ class SinSenalViewModel(application: Application) : AndroidViewModel(application
         }
         _mensaje.value = "Enviando los registros pendientes…"
         viewModelScope.launch {
+            com.example.rinconsur.data.remoto.SincronizadorAnulaciones(
+                com.example.rinconsur.data.remoto.AnulacionesPendientes(getApplication()), tokens, direccion
+            ).enviarPendientes()
             val cierres = com.example.rinconsur.data.remoto.SincronizadorCierres(
                 com.example.rinconsur.data.remoto.CierresPendientes(getApplication()), tokens, direccion
             ).enviarPendientes()

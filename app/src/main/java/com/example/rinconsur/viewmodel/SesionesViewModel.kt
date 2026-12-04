@@ -96,6 +96,11 @@ class SesionesViewModel(application: Application) : AndroidViewModel(application
         val fecha = fechaElegida
         viewModelScope.launch {
             val desfase = reloj.sincronizar(direccion.leer())
+            runCatching {
+                com.example.rinconsur.data.remoto.SincronizadorAnulaciones(
+                    com.example.rinconsur.data.remoto.AnulacionesPendientes(getApplication()), token, direccion
+                ).enviarPendientes()
+            }
             val publicadas = SincronizadorSesiones(repositorio, token, direccion).publicarPendientes()
             if (publicadas > 0) {
                 _uiState.value = _uiState.value.copy(

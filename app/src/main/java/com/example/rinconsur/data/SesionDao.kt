@@ -273,6 +273,12 @@ internal class SesionDao(private val helper: FlujoDbHelper) {
             "id_registro = ?", arrayOf(idRegistro.toString())
         )
 
+    fun idRemotoDeRegistro(idRegistro: Long): Long? =
+        helper.readableDatabase.rawQuery(
+            "SELECT id_remoto FROM registro_observacion WHERE id_registro = ? AND id_remoto IS NOT NULL",
+            arrayOf(idRegistro.toString())
+        ).use { if (it.moveToFirst()) it.getLong(0) else null }
+
     fun ultimosRegistros(idSesion: Long, limite: Int = 8): List<Registro> {
         val lista = mutableListOf<Registro>()
         helper.readableDatabase.rawQuery(

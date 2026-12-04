@@ -116,6 +116,8 @@ class FlujoRepository(context: Context) {
     fun anularRegistro(idRegistro: Long, motivo: String, idColaborador: Long): Int =
         sesionDao.anularRegistro(idRegistro, motivo, idColaborador)
 
+    fun idRemotoDeRegistro(idRegistro: Long): Long? = sesionDao.idRemotoDeRegistro(idRegistro)
+
     fun ultimosRegistros(idSesion: Long, limite: Int = 8): List<Registro> =
         sesionDao.ultimosRegistros(idSesion, limite)
 

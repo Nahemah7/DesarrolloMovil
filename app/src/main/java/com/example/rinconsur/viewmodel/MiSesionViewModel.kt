@@ -101,6 +101,11 @@ class MiSesionViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             runCatching {
                 val desfase = reloj.sincronizar(direccion.leer())
+                runCatching {
+                    com.example.rinconsur.data.remoto.SincronizadorAnulaciones(
+                        com.example.rinconsur.data.remoto.AnulacionesPendientes(getApplication()), tokens, direccion
+                    ).enviarPendientes()
+                }
                 _desfaseReloj.value = desfase
                 SincronizadorSesiones(repositorio, tokens, direccion).publicarPendientes()
                 val remotas = RepositorioSesionesRemoto(direccion.leer(), guardado).sesionesDeFecha(fecha)

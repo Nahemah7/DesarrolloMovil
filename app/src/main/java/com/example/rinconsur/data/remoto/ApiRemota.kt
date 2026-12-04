@@ -97,6 +97,13 @@ interface ApiMedicion {
         @Body peticion: PeticionRegistro
     ): Response<RegistroRemoto>
 
+    @retrofit2.http.PATCH("api/registros/{id}/anular")
+    suspend fun anularRegistro(
+        @retrofit2.http.Header("Authorization") autorizacion: String,
+        @Path("id") idRegistro: Int,
+        @Body cuerpo: Map<String, String>
+    ): Response<Any>
+
     @GET("api/sesiones/por-validar")
     suspend fun porValidar(
         @retrofit2.http.Header("Authorization") autorizacion: String
