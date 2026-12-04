@@ -23,6 +23,19 @@ internal class EventoDao(private val helper: FlujoDbHelper) {
             }
         )
 
+    fun actualizarCodigo(idEvento: Long, codigo: String): Int =
+        helper.writableDatabase.update(
+            "evento_dia",
+            ContentValues().apply { put("codigo", codigo) },
+            "id_evento = ?",
+            arrayOf(idEvento.toString())
+        )
+
+    fun codigoDe(idEvento: Long): String? =
+        helper.readableDatabase.rawQuery(
+            "SELECT codigo FROM evento_dia WHERE id_evento = ?", arrayOf(idEvento.toString())
+        ).use { if (it.moveToFirst()) it.getString(0) else null }
+
     fun anularEvento(idEvento: Long, motivo: String, idColaborador: Long): Int =
         helper.writableDatabase.update(
             "evento_dia",

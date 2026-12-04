@@ -185,10 +185,17 @@ class FlujoRepository(context: Context) {
     fun guardarCargaDelDia(carga: CargaDia, idUsuario: Long): Boolean =
         cargaDao.guardar(carga, idUsuario, ahora())
 
+    fun espejarCargaDelDia(carga: CargaDia, idUsuario: Long): Boolean =
+        cargaDao.guardar(carga, idUsuario, ahora())
+
     fun guardarMeta(anio: Int, mes: Int, porcentaje: Double, idUsuario: Long): Boolean =
         indicadorDao.guardarMeta(anio, mes, porcentaje, idUsuario)
 
     fun registrarEvento(evento: EventoDia): Long = eventoDao.registrarEvento(evento)
+
+    fun actualizarCodigoEvento(idEvento: Long, codigo: String): Int = eventoDao.actualizarCodigo(idEvento, codigo)
+
+    fun codigoDeEvento(idEvento: Long): String? = eventoDao.codigoDe(idEvento)
 
     fun eventosRegistrados(): List<EventoDia> = eventoDao.eventosRegistrados()
 

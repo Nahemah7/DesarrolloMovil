@@ -2,9 +2,11 @@ package com.example.rinconsur.viewmodel
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.rinconsur.data.FlujoRepository
 import com.example.rinconsur.data.SesionPreferencias
 import com.example.rinconsur.model.CargaDia
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -17,6 +19,8 @@ class CargaDiaViewModel(application: Application) : AndroidViewModel(application
 
     private val repositorio = FlujoRepository(application)
     private val sesion = SesionPreferencias(application)
+    private val tokens = com.example.rinconsur.data.remoto.TokenPreferencias(application)
+    private val direccion = com.example.rinconsur.data.remoto.DireccionServidor(application)
 
     private val idUsuario: Long = sesion.leer()
 
@@ -26,8 +30,24 @@ class CargaDiaViewModel(application: Application) : AndroidViewModel(application
     private val _aviso = MutableSharedFlow<String>(extraBufferCapacity = 1)
     val aviso: SharedFlow<String> = _aviso.asSharedFlow()
 
+    init {
+        traerDelServidor()
+    }
+
     fun cargar() {
         _carga.value = repositorio.cargaDelDia()
+    }
+
+    private fun traerDelServidor() {
+        val guardado = tokens.leer() ?: return
+        val fecha = repositorio.fechaHoy()
+        viewModelScope.launch {
+            val remota = com.example.rinconsur.data.remoto.RepositorioCargaRemoto(direccion.leer(), guardado)
+                .deFecha(fecha) ?: return@launch
+            if (remota.bloques.isEmpty()) return@launch
+            repositorio.espejarCargaDelDia(remota, idUsuario)
+            _carga.value = repositorio.cargaDelDia()
+        }
     }
 
     fun onIngresos(idBloque: Long, valor: String) =
@@ -72,6 +92,12 @@ class CargaDiaViewModel(application: Application) : AndroidViewModel(application
         if (!guardado) {
             _aviso.tryEmit("No pudimos guardar la carga del día.")
             return false
+        }
+        val tokenGuardado = tokens.leer()
+        if (tokenGuardado != null) {
+            com.example.rinconsur.data.remoto.TrabajoDeFondo.alcance.launch {
+                com.example.rinconsur.data.remoto.RepositorioCargaRemoto(direccion.leer(), tokenGuardado).guardar(carga)
+            }
         }
         cargar()
         val aparte = if (carga.bloquesAPartar > 0)

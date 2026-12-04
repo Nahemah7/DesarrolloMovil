@@ -72,6 +72,15 @@ class ReporteViewModel(application: Application) : AndroidViewModel(application)
             cliente.supervisores()?.let { _supervisores.value = conNombres(it) }
             val remoto = cliente.reporte(fecha) ?: return@launch
             _reporte.value = remoto.aReporteJefatura(repositorio.bloques())
+            val deLaJefatura = _reporte.value?.meta
+            if (deLaJefatura != null && deLaJefatura.anio > 0) {
+                val delServicio = com.example.rinconsur.data.remoto.RepositorioMetaRemoto(direccion.leer(), token)
+                    .deMes(deLaJefatura.anio, deLaJefatura.mes)
+                if (delServicio != null && delServicio != deLaJefatura.objetivo) {
+                    repositorio.guardarMeta(deLaJefatura.anio, deLaJefatura.mes, delServicio, idUsuario)
+                    _reporte.value = repositorio.reporteJefatura()
+                }
+            }
             _fuente.value = FuenteDatos.EN_LINEA
         }
     }
@@ -88,6 +97,13 @@ class ReporteViewModel(application: Application) : AndroidViewModel(application)
             return false
         }
         val guardado = repositorio.guardarMeta(actual.anio, actual.mes, valor, idUsuario)
+        val tokenGuardado = tokens.leer()
+        if (guardado && tokenGuardado != null) {
+            TrabajoDeFondo.alcance.launch {
+                com.example.rinconsur.data.remoto.RepositorioMetaRemoto(direccion.leer(), tokenGuardado)
+                    .guardar(actual.anio, actual.mes, valor)
+            }
+        }
         cargar()
         _aviso.tryEmit(if (guardado) "Meta del mes registrada." else "No se pudo guardar la meta.")
         return guardado

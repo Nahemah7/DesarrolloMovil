@@ -6,6 +6,7 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface ApiAutenticacion {
 
@@ -45,7 +46,66 @@ interface ApiCatalogos {
     suspend fun bloques(@retrofit2.http.Header("Authorization") autorizacion: String): Response<List<BloqueRemoto>>
 }
 
+data class BloqueCargadoRemoto(
+    val idBloque: Int = 0,
+    val ingresos: Int = 0,
+    val boletas: Int = 0,
+    val detalle: Map<Int, Int>? = null
+)
+
+data class CargaRemota(
+    val fecha: String = "",
+    val bloques: List<BloqueCargadoRemoto> = emptyList()
+)
+
 interface ApiMedicion {
+
+    @GET("api/carga/{fecha}")
+    suspend fun carga(
+        @retrofit2.http.Header("Authorization") autorizacion: String,
+        @Path("fecha") fecha: String
+    ): Response<CargaRemota>
+
+    @GET("api/eventos")
+    suspend fun eventos(
+        @retrofit2.http.Header("Authorization") autorizacion: String,
+        @Query("fecha") fecha: String
+    ): Response<List<EventoRemoto>>
+
+    @POST("api/eventos")
+    suspend fun registrarEvento(
+        @retrofit2.http.Header("Authorization") autorizacion: String,
+        @Body cuerpo: Map<String, Any>
+    ): Response<EventoRemoto>
+
+    @retrofit2.http.PATCH("api/eventos/{codigo}/anular")
+    suspend fun anularEvento(
+        @retrofit2.http.Header("Authorization") autorizacion: String,
+        @Path("codigo") codigo: String,
+        @Body cuerpo: Map<String, String>
+    ): Response<EventoRemoto>
+
+    @GET("api/metas/{anio}/{mes}")
+    suspend fun meta(
+        @retrofit2.http.Header("Authorization") autorizacion: String,
+        @Path("anio") anio: Int,
+        @Path("mes") mes: Int
+    ): Response<MetaRemota>
+
+    @retrofit2.http.PUT("api/metas/{anio}/{mes}")
+    suspend fun guardarMeta(
+        @retrofit2.http.Header("Authorization") autorizacion: String,
+        @Path("anio") anio: Int,
+        @Path("mes") mes: Int,
+        @Body cuerpo: Map<String, Double>
+    ): Response<MetaRemota>
+
+    @retrofit2.http.PUT("api/carga/{fecha}")
+    suspend fun guardarCarga(
+        @retrofit2.http.Header("Authorization") autorizacion: String,
+        @Path("fecha") fecha: String,
+        @Body cuerpo: Map<String, Any>
+    ): Response<CargaRemota>
 
     @GET("api/sesiones")
     suspend fun sesionesDelDia(
@@ -302,4 +362,17 @@ data class PeticionSesionNueva(
     val horaFin: String,
     val idObservador: Int,
     val observadorNombre: String?
+)
+
+data class EventoRemoto(
+    val id: Int = 0,
+    val codigo: String = "",
+    val fechaInicio: String = "",
+    val fechaFin: String = "",
+    val idTipoEvento: Int = 0,
+    val idAcceso: Int? = null,
+    val descripcion: String = "",
+    val idUsuarioRegistra: Int = 0,
+    val anulado: Boolean = false,
+    val motivoAnulacion: String? = null
 )
