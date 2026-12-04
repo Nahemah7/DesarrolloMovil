@@ -91,7 +91,7 @@ class RecuperarViewModel(application: Application) : AndroidViewModel(applicatio
                         it.copy(
                             paso = PasoRecuperar.PREGUNTAS,
                             catalogo = catalogo,
-                            elegidas = posiciones,
+                            elegidas = List(posiciones.size) { -1 },
                             respuestas = List(posiciones.size) { "" },
                             consultando = false,
                             errorGeneral = null
