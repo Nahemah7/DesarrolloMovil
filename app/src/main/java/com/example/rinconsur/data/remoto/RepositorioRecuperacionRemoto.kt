@@ -29,7 +29,6 @@ class RepositorioRecuperacionRemoto(direccion: String, token: String?) {
         )
         cliente.autenticacion.guardarPreguntas(autorizacion, cuerpo).isSuccessful
     } catch (e: Exception) {
-        android.util.Log.e("PUBLICAR", "fallo al publicar: " + e.javaClass.simpleName + " / " + e.message)
         false
     }
 }
