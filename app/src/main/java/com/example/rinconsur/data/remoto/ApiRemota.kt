@@ -31,6 +31,13 @@ interface ApiUsuarios {
         @Body peticion: PeticionUsuarioNueva
     ): Response<UsuarioCreadoRemoto>
 
+    @retrofit2.http.PATCH("api/usuarios/{id}")
+    suspend fun editar(
+        @retrofit2.http.Header("Authorization") autorizacion: String,
+        @Path("id") id: Int,
+        @Body cuerpo: Map<String, Any>
+    ): Response<UsuarioRemoto>
+
     @GET("api/usuarios/observadores")
     suspend fun observadores(
         @retrofit2.http.Header("Authorization") autorizacion: String

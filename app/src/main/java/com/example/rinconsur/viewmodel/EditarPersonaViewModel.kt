@@ -8,6 +8,7 @@ import com.example.rinconsur.model.Genero
 import com.example.rinconsur.model.NuevaPersona
 import com.example.rinconsur.model.PerfilUsuario
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -66,6 +67,9 @@ class EditarPersonaViewModel(application: Application) : AndroidViewModel(applic
         _perfil.value = perfil
         _persona.update { it.copy(rol = perfil) }
     }
+    private val tokens = com.example.rinconsur.data.remoto.TokenPreferencias(application)
+    private val direccion = com.example.rinconsur.data.remoto.DireccionServidor(application)
+
     fun onActivoCambia(valor: Boolean) {
         _activo.value = valor
     }
@@ -89,6 +93,13 @@ class EditarPersonaViewModel(application: Application) : AndroidViewModel(applic
         if (!guardado) {
             _errores.value = listOf("No se pudo guardar: revisa si el correo ya está en uso.")
             return false
+        }
+        val tokenGuardado = tokens.leer()
+        if (tokenGuardado != null) {
+            com.example.rinconsur.data.remoto.TrabajoDeFondo.alcance.launch {
+                com.example.rinconsur.data.remoto.RepositorioUsuariosRemoto(direccion.leer(), tokenGuardado)
+                    .editar(persona.id, datos.copy(rut = persona.rut), _perfil.value, datos.genero, _activo.value)
+            }
         }
         _errores.value = emptyList()
         _aviso.tryEmit("Datos de " + datos.nombres + " actualizados.")
