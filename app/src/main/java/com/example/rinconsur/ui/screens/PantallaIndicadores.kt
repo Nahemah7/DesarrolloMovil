@@ -57,6 +57,11 @@ import com.example.rinconsur.ui.theme.Fondo
 import com.example.rinconsur.ui.theme.Marino
 import com.example.rinconsur.ui.theme.Tinta
 import com.example.rinconsur.viewmodel.IndicadoresViewModel
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun PantallaIndicadores(onIrA: (String) -> Unit) {
@@ -78,6 +83,8 @@ fun PantallaIndicadores(onIrA: (String) -> Unit) {
     val esHoy = state.periodo == TipoPeriodo.HOY
     val bloques = state.bloquesDelDia
     var detalleAbierto by remember { mutableStateOf(false) }
+    var refrescando by remember { mutableStateOf(false) }
+    val corrutina = rememberCoroutineScope()
 
     val cabecera = if (esHoy) fechaCorta(state.fecha) + " · hoy"
         else {
@@ -89,12 +96,24 @@ fun PantallaIndicadores(onIrA: (String) -> Unit) {
     val maxIngresosAcceso = porAcceso.maxOfOrNull { it.ingresos }?.takeIf { it > 0 } ?: 1
 
     Scaffold(containerColor = Fondo) { pad ->
-        Column(
-            modifier = Modifier
-                .padding(pad)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = Dimens.espacioPantalla)
+        PullToRefreshBox(
+            isRefreshing = refrescando,
+            onRefresh = {
+                refrescando = true
+                vm.recargar()
+                corrutina.launch {
+                    delay(1200)
+                    refrescando = false
+                }
+            },
+            modifier = Modifier.padding(pad)
         ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = Dimens.espacioPantalla)
+            ) {
             if (!esHoy && state.semanas.isNotEmpty()) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -325,6 +344,7 @@ fun PantallaIndicadores(onIrA: (String) -> Unit) {
             }
 
             Spacer(Modifier.height(Dimens.espacioGrande))
+            }
         }
     }
 }
