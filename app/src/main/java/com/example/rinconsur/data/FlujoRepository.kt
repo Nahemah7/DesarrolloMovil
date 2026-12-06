@@ -49,6 +49,28 @@ class FlujoRepository(context: Context) {
 
     fun rangosEtarios(): List<Pair<RangoEtario, String>> = catalogoDao.listarRangosEtarios()
 
+    fun actualizarAccesos(lista: List<com.example.rinconsur.data.remoto.AccesoRemoto>) =
+        catalogoDao.actualizarAccesos(
+            lista.mapNotNull { a ->
+                val id = a.id?.toLong() ?: return@mapNotNull null
+                Acceso(
+                    id = id,
+                    codigo = (a.codigo ?: "").trim(),
+                    nombre = (a.nombre ?: "").trim(),
+                    ubicacion = (a.ubicacion ?: "").trim(),
+                    observacion = (a.observacion ?: "").trim()
+                )
+            }
+        )
+
+    fun actualizarBloques(lista: List<com.example.rinconsur.data.remoto.BloqueRemoto>) =
+        catalogoDao.actualizarBloques(
+            lista.mapNotNull { b ->
+                val id = b.id?.toLong() ?: return@mapNotNull null
+                BloqueHorario(id, b.horaInicio ?: "", b.horaFin ?: "")
+            }
+        )
+
     fun actualizarNombresDeCatalogo(
         rangos: Map<Long, String>,
         companias: Map<Long, String>,

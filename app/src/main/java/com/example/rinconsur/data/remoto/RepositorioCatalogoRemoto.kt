@@ -15,6 +15,8 @@ class RepositorioCatalogoRemoto(
         val rangos = api.rangos(autorizacion)
         val companias = api.companias(autorizacion)
         val clasificaciones = api.clasificaciones(autorizacion)
+        val accesos = api.accesos(autorizacion)
+        val bloques = api.bloques(autorizacion)
         if (!rangos.isSuccessful || !companias.isSuccessful || !clasificaciones.isSuccessful) {
             false
         } else {
@@ -22,8 +24,10 @@ class RepositorioCatalogoRemoto(
             val porCompania = aMapa(companias.body())
             val porClasificacion = aMapa(clasificaciones.body())
             CatalogoDelServidor.guardar(contexto, porRango, porCompania, porClasificacion)
-            com.example.rinconsur.data.FlujoRepository(contexto)
-                .actualizarNombresDeCatalogo(porRango, porCompania, porClasificacion)
+            val repositorio = com.example.rinconsur.data.FlujoRepository(contexto)
+            repositorio.actualizarNombresDeCatalogo(porRango, porCompania, porClasificacion)
+            accesos.body()?.let { repositorio.actualizarAccesos(it) }
+            bloques.body()?.let { repositorio.actualizarBloques(it) }
             porRango.isNotEmpty() || porCompania.isNotEmpty() || porClasificacion.isNotEmpty()
         }
     } catch (e: Exception) {

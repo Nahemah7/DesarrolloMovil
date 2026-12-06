@@ -9,6 +9,13 @@ class RepositorioUsuariosRemoto(direccion: String, token: String) {
     private val cliente = ClienteRemoto(direccion)
     private val autorizacion = "Bearer " + token
 
+    suspend fun cuentas(): List<UsuarioRemoto>? = try {
+        val respuesta = cliente.usuarios.lista(autorizacion)
+        if (respuesta.isSuccessful) respuesta.body() else null
+    } catch (e: Exception) {
+        null
+    }
+
     suspend fun editar(
         idUsuario: Long,
         datos: NuevaPersona,

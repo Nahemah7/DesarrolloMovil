@@ -36,6 +36,26 @@ internal class CatalogoDao(private val helper: FlujoDbHelper) {
         return lista
     }
 
+    fun actualizarAccesos(accesos: List<Acceso>) {
+        val db = helper.writableDatabase
+        accesos.forEach { a ->
+            db.execSQL(
+                "UPDATE acceso SET codigo = ?, nombre = ?, ubicacion = ?, observacion = ? WHERE id_acceso = ?",
+                arrayOf(a.codigo, a.nombre, a.ubicacion, a.observacion, a.id)
+            )
+        }
+    }
+
+    fun actualizarBloques(bloques: List<BloqueHorario>) {
+        val db = helper.writableDatabase
+        bloques.forEach { b ->
+            db.execSQL(
+                "UPDATE bloque_horario SET hora_inicio = ?, hora_fin = ? WHERE id_bloque = ?",
+                arrayOf(b.horaInicio, b.horaFin, b.id)
+            )
+        }
+    }
+
     fun actualizarNombres(
         rangos: Map<Long, String>,
         companias: Map<Long, String>,

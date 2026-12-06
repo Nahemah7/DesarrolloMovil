@@ -60,6 +60,9 @@ interface ApiUsuarios {
         @retrofit2.http.Header("Authorization") autorizacion: String
     ): Response<List<UsuarioRemoto>>
 
+    @GET("api/usuarios")
+    suspend fun lista(@retrofit2.http.Header("Authorization") autorizacion: String): Response<List<UsuarioRemoto>>
+
     @GET("api/usuarios/roles")
     suspend fun roles(@retrofit2.http.Header("Authorization") autorizacion: String): Response<List<RolRemoto>>
 

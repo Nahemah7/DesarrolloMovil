@@ -2,6 +2,7 @@ package com.example.rinconsur.viewmodel
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.rinconsur.data.CodigoTemporal
 import com.example.rinconsur.data.FlujoRepository
 import com.example.rinconsur.model.Colaborador
@@ -11,10 +12,13 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 class ColaboradoresViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repositorio = FlujoRepository(application)
+    private val token = com.example.rinconsur.data.remoto.TokenPreferencias(application)
+    private val direccion = com.example.rinconsur.data.remoto.DireccionServidor(application)
 
     private val _colaboradores = MutableStateFlow<List<Colaborador>>(emptyList())
     val colaboradores: StateFlow<List<Colaborador>> = _colaboradores.asStateFlow()
@@ -31,6 +35,18 @@ class ColaboradoresViewModel(application: Application) : AndroidViewModel(applic
     fun cargar() {
         _colaboradores.value = repositorio.colaboradores()
         _deEjemplo.value = repositorio.datosDeEjemplo()
+        traerDelServicio()
+    }
+
+    private fun traerDelServicio() {
+        val guardado = token.leer() ?: return
+        viewModelScope.launch {
+            val cuentas = com.example.rinconsur.data.remoto.RepositorioUsuariosRemoto(
+                direccion.leer(), guardado
+            ).cuentas() ?: return@launch
+            repositorio.espejarPadron(cuentas)
+            _colaboradores.value = repositorio.colaboradores()
+        }
     }
 
     fun empezarDeCero(): Boolean {
