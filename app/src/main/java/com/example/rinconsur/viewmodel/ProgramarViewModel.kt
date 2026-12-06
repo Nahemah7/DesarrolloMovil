@@ -22,13 +22,24 @@ class ProgramarViewModel(application: Application) : AndroidViewModel(applicatio
     private val sesion = SesionPreferencias(application)
     private val tokens = TokenPreferencias(application)
     private val direccion = DireccionServidor(application)
+    private val reloj = com.example.rinconsur.data.remoto.RelojDelServidor(application)
     private val idProgramador: Long = sesion.leer()
 
     private val _uiState = MutableStateFlow(ProgramarUiState())
     val uiState: StateFlow<ProgramarUiState> = _uiState.asStateFlow()
 
     init {
+        fijarFechaDeTrabajo()
+        if (tokens.leer() != null) {
+            viewModelScope.launch {
+                val antes = com.example.rinconsur.data.FechaTienda.desfaseMilisegundos
+                runCatching { reloj.sincronizar(direccion.leer()) }
+                if (com.example.rinconsur.data.FechaTienda.desfaseMilisegundos != antes) fijarFechaDeTrabajo()
+            }
+        }
+    }
 
+    private fun fijarFechaDeTrabajo() {
         val fecha = repositorio.fechaHoy()
         _uiState.update {
             it.copy(

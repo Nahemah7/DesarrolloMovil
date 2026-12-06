@@ -43,11 +43,6 @@ import kotlinx.coroutines.launch
 private fun accesoDe(accesos: List<Acceso>, sesion: SesionResumen): String =
     accesos.firstOrNull { it.id == sesion.idAcceso }?.let { it.codigo + " · " + it.nombre } ?: "Acceso sin asignar"
 
-private fun textoDesfase(minutos: Int): String {
-    val absoluto = kotlin.math.abs(minutos)
-    val cuanto = if (absoluto < 60) absoluto.toString() + " min" else (absoluto / 60).toString() + " h"
-    return if (minutos > 0) cuanto + " adelantada" else cuanto + " atrasada"
-}
 
 private fun tipoDe(estado: EstadoSesion): String = when (estado) {
     EstadoSesion.EN_CURSO -> "ok"
@@ -108,23 +103,6 @@ fun PantallaMiSesion(onIniciar: () -> Unit, onIrA: (String) -> Unit) {
             modifier = Modifier.padding(pad)
         ) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-
-                if (kotlin.math.abs(desfaseReloj) >= 10) {
-                    TarjetaSeccion {
-                        Text(
-                            "Reloj del teléfono",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Apagado
-                        )
-                        Text(
-                            "La hora del equipo va " + textoDesfase(desfaseReloj) +
-                                    " respecto a la hora de la tienda. Los registros se guardan con la hora de la tienda.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Tinta
-                        )
-                    }
-                    Spacer(Modifier.height(8.dp))
-                }
 
                 if (sesiones.isEmpty()) {
                     Seccion("Hoy")

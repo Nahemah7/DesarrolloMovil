@@ -40,6 +40,11 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         val guardado = sesion.leer()
         if (guardado > 0) _usuario.value = repositorio.colaboradorPorId(guardado)
         sincronizarPadron()
+        TrabajoDeFondo.alcance.launch {
+            runCatching {
+                com.example.rinconsur.data.remoto.RelojDelServidor(getApplication()).sincronizar(direccion.leer())
+            }
+        }
     }
 
     fun sincronizarPadron() {

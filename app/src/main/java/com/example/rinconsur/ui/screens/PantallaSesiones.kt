@@ -71,11 +71,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private fun textoDesfase(minutos: Int): String {
-    val absoluto = kotlin.math.abs(minutos)
-    val cuanto = if (absoluto < 60) absoluto.toString() + " min" else (absoluto / 60).toString() + " h"
-    return if (minutos > 0) cuanto + " adelantada" else cuanto + " atrasada"
-}
 
 private fun tiempoAbierta(fecha: String, inicioReal: String): String {
     val formato = com.example.rinconsur.data.FechaTienda.formato("yyyy-MM-dd HH:mm:ss")
@@ -148,24 +143,6 @@ fun PantallaSesiones(onRechazar: (Long) -> Unit, onProgramar: () -> Unit, onAbri
 
             if (estado.fuente != FuenteDatos.EN_LINEA) {
                 EtiquetaFuente(estado.fuente)
-            }
-
-            if (kotlin.math.abs(estado.desfaseReloj) >= 10) {
-                Spacer(Modifier.height(8.dp))
-                TarjetaSeccion {
-                    Text(
-                        text = "Reloj del teléfono",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Apagado
-                    )
-                    Text(
-                        text = "La hora del equipo va " + textoDesfase(estado.desfaseReloj) +
-                            " respecto a la hora de la tienda. Las sesiones se guardan con la hora de la tienda.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Tinta
-                    )
-                }
             }
 
             if (estado.abiertas.isNotEmpty()) {

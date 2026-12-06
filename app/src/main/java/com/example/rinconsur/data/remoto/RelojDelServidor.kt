@@ -11,8 +11,15 @@ class RelojDelServidor(contexto: Context) {
     fun desfaseMinutos(): Int = prefs.getInt(DESFASE, 0)
 
     fun aplicar() {
-        val guardado = prefs.getLong(DESFASE_MS, 0L)
-        com.example.rinconsur.data.FechaTienda.desfaseMilisegundos = guardado
+        com.example.rinconsur.data.FechaTienda.desfaseMilisegundos =
+            if (vigente()) prefs.getLong(DESFASE_MS, 0L) else 0L
+    }
+
+    fun vigente(): Boolean {
+        val medidoEn = prefs.getLong(MEDIDO_EN, 0L)
+        if (medidoEn <= 0L) return false
+        val edad = System.currentTimeMillis() - medidoEn
+        return edad in 0..VIGENCIA_MS
     }
 
     suspend fun sincronizar(direccion: String): Int {
@@ -23,7 +30,10 @@ class RelojDelServidor(contexto: Context) {
         val delServidor = instanteDelServidor(direccion)
         if (delServidor != null) {
             val desfase = delServidor - System.currentTimeMillis()
-            prefs.edit().putLong(DESFASE_MS, desfase).apply()
+            prefs.edit()
+                .putLong(DESFASE_MS, desfase)
+                .putLong(MEDIDO_EN, System.currentTimeMillis())
+                .apply()
             com.example.rinconsur.data.FechaTienda.desfaseMilisegundos = desfase
         }
         return minutos
@@ -51,6 +61,8 @@ class RelojDelServidor(contexto: Context) {
     private companion object {
         const val DESFASE = "desfase_minutos"
         const val DESFASE_MS = "desfase_milisegundos"
+        const val MEDIDO_EN = "medido_en"
+        const val VIGENCIA_MS = 6L * 60L * 60L * 1000L
         const val TIENDA = "America/Santiago"
     }
 }
