@@ -60,7 +60,11 @@ La aplicación entra con RUT y clave, y cada perfil ve solo lo que le correspond
   compañía, compras en otra tienda y destino del tránsito — con la cantidad, el porcentaje y una barra
   por grupo. Los porcentajes los calcula la base sobre los registros válidos de esa sesión.
 - **Programar sesión**: acceso, fecha, horario y observador, con validación de cruces (mismo acceso u
-  misma persona en el mismo tramo) y de la duración del bloque (entre 30 y 60 minutos).
+  misma persona en el mismo tramo) y de la duración del bloque (entre 30 y 60 minutos). El servicio
+  rechaza las fechas pasadas y las que pasan de treinta días.
+- **Eliminar programación**: una sesión que nadie inició y que no tiene registros se borra desde la
+  lista, con confirmación. Si ya se ejecutó, la app responde que el camino es rechazarla, para no perder
+  el historial.
 - **Eventos del día**: clima, feriado, evento del mall o cierre de acceso, con descripción y foto de
   evidencia desde la cámara o la galería.
 - **Indicadores**: hoy, días hábiles o fines de semana, con la semana navegable. Arriba va una sola cifra
@@ -72,7 +76,8 @@ La aplicación entra con RUT y clave, y cada perfil ve solo lo que le correspond
 ### Administrar personas
 
 - **Colaboradores**: la lista completa por perfil y estado, con la marca de quienes todavía no
-  entraron nunca.
+  entraron nunca. Incluye las cuentas desactivadas, que se ven como inactivas y se vuelven a activar
+  desde su ficha: desactivar no esconde a la persona, solo le cierra el acceso.
 - **Nueva persona**: RUT, nombres, apellidos, correo y teléfono, el género y el perfil elegido de una
   lista. El cargo sale del perfil y del género —jefa de tienda o jefe de tienda, supervisora o supervisor—,
   no se escribe aparte.
@@ -129,8 +134,9 @@ Paleta propia **Marino y Aqua**, aplicada desde el tema: marino `#0E2A47` para m
 aqua `#12B5A6` como acento, tono suave `#DFF3F0` para tarjetas y secciones, y fondo `#F7F8F6`. El acento
 nunca lleva texto blanco encima (no alcanza el contraste mínimo); sobre aqua el texto va en marino.
 
-La marca es un vano de acceso — dos jambas, un arco y el umbral — dibujado con `Canvas`, y la pantalla de
-entrada usa una tarjeta centrada sobre un fondo marino con corte diagonal.
+La marca es un cronómetro con una persona al centro: la corona, el aro y la silueta sobre un degradado de
+marino a aqua. Es el mismo trazado en el ícono de la app —adaptativo, con su versión monocroma para los
+íconos temáticos de Android— y en la pantalla de entrada, donde va centrado arriba de la tarjeta.
 
 ## Cómo ejecutar
 
@@ -234,7 +240,7 @@ app/build/reports/tests/testDebugUnitTest/index.html   ->   reportes/pruebas-uni
 
 Las reglas que antes se probaban en el teléfono (proporción de tránsito, mínimos de la sesión, carga
 del día, cargo según el perfil) se comprueban hoy en el **servicio**: `mvn verify` en el repo del
-backend corre 153 pruebas con la compuerta de 80 % de cobertura. La app se queda con lo que solo la
+backend corre 212 pruebas con la compuerta de 80 % de cobertura. La app se queda con lo que solo la
 app puede decidir.
 
 ## Decisiones del grupo
@@ -283,17 +289,11 @@ Quedan anotadas acá porque explican el porqué de lo que se ve en pantalla.
 
 ## Lo que viene
 
-La siguiente entrega deja la base local y pasa a la nube, con la herramienta que fijó el docente:
-microservicios en Java Spring Boot con MySQL, puerta de entrada y registro de servicios, documentación
-con Swagger, y el cliente Android consumiendo la API con Retrofit. La aplicación seguirá funcionando sin
-señal sobre la base local, y las pantallas que faltan de cada perfil se construyen sobre ese mismo
-contrato:
+El backend está hecho y la app ya lo consume: no queda migrar, queda cerrar.
 
 - Importación del archivo del punto de venta para llenar la carga del día de una vez.
-- Pantallas de jefatura: meta del mes, comparación de períodos, horas punta y perfil del tránsito.
-- Gestión de colaboradores: edición de datos, activación y desactivación de una cuenta.
-- Recuperación de clave eligiendo la pregunta de seguridad del catálogo, y hash de clave con sal
-  aleatoria por usuario.
+- Ícono simplificado para la barra de estado: a 20 px el aro se cierra y la persona se pierde.
+- Empaquetado de la entrega: APK y AAB firmados, la llave con su respaldo y los archivos comprimidos.
 
 ## Planificación y control de versiones
 
@@ -321,5 +321,11 @@ La dirección por defecto es `http://localhost:8090` y va por el túnel de `adb 
 tcp:8090`, que funciona igual en el emulador y en un teléfono por USB sin pelear con el firewall.
 Por la red local se escribe la IP del PC en la misma pantalla y queda guardada.
 
-Las pantallas de la app todavía leen de SQLite: la conexión está probada y lista para irla
-llevando pantalla por pantalla.
+La app toma el servidor como fuente principal: el login se valida contra el servicio antes que contra la
+copia local, la lista de sesiones espeja lo que responde el servidor, y los catálogos —accesos, bloques,
+rangos, compañías y clasificaciones— se refrescan al iniciar sesión. La base local queda como respaldo:
+guarda lo último recibido, sostiene los registros cuando no hay señal y los envía al volver la conexión.
+
+Los cambios que llegan al servidor son los que la app usa de verdad: `PATCH` para editar cuentas y
+sesiones, y `DELETE` para anular un evento, borrar una programación que no se inició y quitar el acceso
+de una cuenta desactivada.
