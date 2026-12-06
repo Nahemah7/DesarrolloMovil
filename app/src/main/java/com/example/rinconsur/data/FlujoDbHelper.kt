@@ -72,6 +72,26 @@ internal const val SQL_SESIONES =
         }
     }
 
+    override fun onOpen(db: SQLiteDatabase) {
+        super.onOpen(db)
+        asegurarColumnaUuid(db)
+    }
+
+    private fun asegurarColumnaUuid(db: SQLiteDatabase) {
+        val existe = db.rawQuery("PRAGMA table_info(registro_observacion)", null).use { c ->
+            var encontrada = false
+            while (c.moveToNext()) {
+                if ("uuid_cliente".equals(c.getString(1), ignoreCase = true)) {
+                    encontrada = true
+                }
+            }
+            encontrada
+        }
+        if (!existe) {
+            db.execSQL("ALTER TABLE registro_observacion ADD COLUMN uuid_cliente VARCHAR(36) NULL")
+        }
+    }
+
     private fun ejecutar(db: SQLiteDatabase, archivo: String) {
         val script = contexto.assets.open(CARPETA + "/" + archivo).bufferedReader().use { it.readText() }
         dividirSentencias(script).forEach { db.execSQL(it) }

@@ -10,5 +10,6 @@ data class RegistroPendiente(
     val idRango: Long,
     val idTipoCompania: Long,
     val comprasOtraTienda: Boolean,
-    val idAccesoDestino: Long?
+    val idAccesoDestino: Long?,
+    val uuidCliente: String? = null
 )

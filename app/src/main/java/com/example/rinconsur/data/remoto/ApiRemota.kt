@@ -401,7 +401,8 @@ data class PeticionRegistro(
     val idTipoCompania: Int,
     val comprasOtraTienda: Boolean,
     val idAccesoDestino: Int?,
-    val fechaHora: String?
+    val fechaHora: String?,
+    val uuidCliente: String?
 )
 
 data class RegistroRemoto(

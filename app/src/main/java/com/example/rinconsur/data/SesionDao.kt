@@ -143,6 +143,7 @@ internal class SesionDao(private val helper: FlujoDbHelper) {
             put("compras_otra_tienda", if (comprasOtraTienda) 1 else 0)
             put("id_acceso_destino", seDirige)
             put("anulado", 0)
+            put("uuid_cliente", java.util.UUID.randomUUID().toString())
         }
         return helper.writableDatabase.insert("registro_observacion", null, valores)
     }

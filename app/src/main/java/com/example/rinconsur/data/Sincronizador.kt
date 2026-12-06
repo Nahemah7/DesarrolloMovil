@@ -14,7 +14,22 @@ class Sincronizador(
 
     data class Resultado(val enviados: Int, val quedan: Int, val motivo: String? = null)
 
+    private companion object {
+        val enCurso = java.util.concurrent.atomic.AtomicBoolean(false)
+    }
+
     suspend fun enviarPendientes(): Resultado {
+        if (!enCurso.compareAndSet(false, true)) {
+            return Resultado(0, repositorio.contarRegistrosPendientes(), "Ya hay un envío en curso.")
+        }
+        try {
+            return enviarDeVerdad()
+        } finally {
+            enCurso.set(false)
+        }
+    }
+
+    private suspend fun enviarDeVerdad(): Resultado {
         val token = tokens.leer() ?: return Resultado(0, repositorio.contarRegistrosPendientes(),
             "Sin sesión en el servidor: los registros quedan en el teléfono.")
         val pendientes = repositorio.registrosPendientes()
@@ -70,7 +85,8 @@ class Sincronizador(
                     idTipoCompania = registro.idTipoCompania.toInt(),
                     comprasOtraTienda = registro.comprasOtraTienda,
                     idAccesoDestino = registro.idAccesoDestino?.toInt(),
-                    fechaHora = registro.fechaHora
+                    fechaHora = registro.fechaHora,
+                    uuidCliente = registro.uuidCliente
                 )
             )
             val cuerpo = respuesta.body()

@@ -161,6 +161,7 @@ CREATE TABLE registro_observacion (
     motivo_anulacion    VARCHAR(200) NULL,
     enviado             BOOLEAN      NOT NULL DEFAULT 0,
     id_remoto           INT          NULL,
+    uuid_cliente        VARCHAR(36)  NULL,
     CONSTRAINT ck_registro_anulacion CHECK (anulado = 0 OR (id_usuario_anula IS NOT NULL AND motivo_anulacion IS NOT NULL)),
     CONSTRAINT fk_registro_sesion FOREIGN KEY (id_sesion) REFERENCES sesion_observacion (id_sesion),
     CONSTRAINT fk_registro_clasificacion FOREIGN KEY (id_clasificacion) REFERENCES clasificacion (id_clasificacion),
