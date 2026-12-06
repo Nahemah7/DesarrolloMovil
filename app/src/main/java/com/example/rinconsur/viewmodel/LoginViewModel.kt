@@ -37,6 +37,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     val usuario: StateFlow<Colaborador?> = _usuario.asStateFlow()
 
     init {
+        com.example.rinconsur.data.CatalogoDelServidor.cargar(getApplication())
         val guardado = sesion.leer()
         if (guardado > 0) _usuario.value = repositorio.colaboradorPorId(guardado)
         sincronizarPadron()
@@ -51,6 +52,9 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         if (token.leer() == null) return
         TrabajoDeFondo.alcance.launch {
             com.example.rinconsur.data.remoto.SincronizadorPadron(repositorio, token, direccion).traer()
+            com.example.rinconsur.data.remoto.RepositorioCatalogoRemoto(
+                getApplication(), direccion.leer(), token.leer() ?: ""
+            ).traer()
         }
     }
 

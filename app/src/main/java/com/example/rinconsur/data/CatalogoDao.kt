@@ -36,6 +36,23 @@ internal class CatalogoDao(private val helper: FlujoDbHelper) {
         return lista
     }
 
+    fun actualizarNombres(
+        rangos: Map<Long, String>,
+        companias: Map<Long, String>,
+        clasificaciones: Map<Long, String>
+    ) {
+        val db = helper.writableDatabase
+        rangos.forEach { (id, nombre) ->
+            db.execSQL("UPDATE rango_etario SET nombre = ? WHERE id_rango = ?", arrayOf(nombre, id))
+        }
+        companias.forEach { (id, nombre) ->
+            db.execSQL("UPDATE tipo_compania SET nombre = ? WHERE id_tipo_compania = ?", arrayOf(nombre, id))
+        }
+        clasificaciones.forEach { (id, nombre) ->
+            db.execSQL("UPDATE clasificacion SET nombre = ? WHERE id_clasificacion = ?", arrayOf(nombre, id))
+        }
+    }
+
     fun listarRangosEtarios(): List<Pair<RangoEtario, String>> =
         RangoEtario.entries.map { it to it.etiqueta }
 

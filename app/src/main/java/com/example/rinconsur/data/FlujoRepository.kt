@@ -49,6 +49,12 @@ class FlujoRepository(context: Context) {
 
     fun rangosEtarios(): List<Pair<RangoEtario, String>> = catalogoDao.listarRangosEtarios()
 
+    fun actualizarNombresDeCatalogo(
+        rangos: Map<Long, String>,
+        companias: Map<Long, String>,
+        clasificaciones: Map<Long, String>
+    ) = catalogoDao.actualizarNombres(rangos, companias, clasificaciones)
+
     fun companias(): List<Compania> = catalogoDao.listarCompanias()
 
     fun fechaHoy(): String = catalogoDao.fechaHoy()

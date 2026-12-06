@@ -73,6 +73,15 @@ interface ApiCatalogos {
 
     @GET("api/catalogos/bloques")
     suspend fun bloques(@retrofit2.http.Header("Authorization") autorizacion: String): Response<List<BloqueRemoto>>
+
+    @GET("api/catalogos/rangos")
+    suspend fun rangos(@retrofit2.http.Header("Authorization") autorizacion: String): Response<List<CatalogoRemoto>>
+
+    @GET("api/catalogos/companias")
+    suspend fun companias(@retrofit2.http.Header("Authorization") autorizacion: String): Response<List<CatalogoRemoto>>
+
+    @GET("api/catalogos/clasificaciones")
+    suspend fun clasificaciones(@retrofit2.http.Header("Authorization") autorizacion: String): Response<List<CatalogoRemoto>>
 }
 
 data class BloqueCargadoRemoto(

@@ -37,3 +37,8 @@ data class BloqueCargaRemoto(
     val boletas: Int,
     val detalle: Map<Int, Int>
 )
+
+data class CatalogoRemoto(
+    val id: Long = 0,
+    val nombre: String = ""
+)

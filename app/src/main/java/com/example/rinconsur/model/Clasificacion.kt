@@ -1,9 +1,14 @@
 package com.example.rinconsur.model
 
-enum class Clasificacion(val etiqueta: String, val idClasificacion: Long) {
+import com.example.rinconsur.data.CatalogoDelServidor
+
+enum class Clasificacion(private val etiquetaBase: String, val idClasificacion: Long) {
     TRANSITO("Tránsito", 1),
     VISITA("Visita", 2),
     NO_DETERMINADO("No determinado", 3);
+
+    val etiqueta: String
+        get() = CatalogoDelServidor.clasificacion(idClasificacion) ?: etiquetaBase
 
     companion object {
         fun porNombre(nombre: String): Clasificacion =
