@@ -107,12 +107,18 @@ interface ApiMedicion {
         @Body cuerpo: CuerpoEvento
     ): Response<EventoRemoto>
 
-    @retrofit2.http.PATCH("api/eventos/{codigo}/anular")
+    @retrofit2.http.DELETE("api/eventos/{codigo}")
     suspend fun anularEvento(
         @retrofit2.http.Header("Authorization") autorizacion: String,
         @Path("codigo") codigo: String,
-        @Body cuerpo: Map<String, String>
+        @retrofit2.http.Query("motivo") motivo: String
     ): Response<EventoRemoto>
+
+    @retrofit2.http.DELETE("api/sesiones/{id}")
+    suspend fun eliminarSesion(
+        @retrofit2.http.Header("Authorization") autorizacion: String,
+        @Path("id") id: Long
+    ): Response<Unit>
 
     @GET("api/metas/{anio}/{mes}")
     suspend fun meta(

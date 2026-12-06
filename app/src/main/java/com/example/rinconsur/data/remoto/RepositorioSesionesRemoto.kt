@@ -47,6 +47,12 @@ class RepositorioSesionesRemoto(
         false
     }
 
+    suspend fun eliminar(idSesionRemota: Long): Boolean = try {
+        cliente.medicion.eliminarSesion(autorizacion, idSesionRemota).isSuccessful
+    } catch (e: Exception) {
+        false
+    }
+
     suspend fun porId(idSesionRemota: Long): SesionResumen? = try {
         val respuesta = cliente.medicion.porId(autorizacion, idSesionRemota.toInt())
         if (respuesta.isSuccessful) respuesta.body()?.aResumen() else null

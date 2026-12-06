@@ -206,6 +206,26 @@ class SesionesViewModel(application: Application) : AndroidViewModel(application
         )
     }
 
+    fun eliminar(idSesion: Long) {
+        val guardado = token.leer()
+        val idRemoto = repositorio.idRemotoDeSesion(idSesion)
+        if (idRemoto == null || guardado == null) {
+            _aviso.tryEmit("Esta sesión todavía no está en el servidor.")
+            return
+        }
+        viewModelScope.launch {
+            val eliminada = RepositorioSesionesRemoto(direccion.leer(), guardado).eliminar(idRemoto)
+            if (!eliminada) {
+                _aviso.tryEmit("No se pudo eliminar: la sesión ya se inició o tiene registros.")
+                recargar()
+                return@launch
+            }
+            repositorio.borrarSesion(idSesion)
+            _aviso.tryEmit("Sesión eliminada.")
+            recargar()
+        }
+    }
+
     fun rechazar(idSesion: Long, motivo: String) {
         repositorio.revisarSesion(idSesion, EstadoSesion.RECHAZADA, idRevisor, motivo)
         recargar()

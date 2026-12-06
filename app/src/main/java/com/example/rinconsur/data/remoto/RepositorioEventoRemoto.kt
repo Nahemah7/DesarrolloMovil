@@ -23,7 +23,7 @@ class RepositorioEventoRemoto(direccion: String, token: String) {
     }
 
     suspend fun anular(codigo: String, motivo: String): Boolean = try {
-        val respuesta = cliente.medicion.anularEvento(autorizacion, codigo, mapOf("motivo" to motivo))
+        val respuesta = cliente.medicion.anularEvento(autorizacion, codigo, motivo)
         respuesta.isSuccessful
     } catch (e: Exception) {
         false

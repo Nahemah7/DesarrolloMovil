@@ -97,6 +97,7 @@ fun PantallaSesiones(onRechazar: (Long) -> Unit, onProgramar: () -> Unit, onAbri
 
     var abrirCalendario by remember { mutableStateOf(false) }
     var porValidar by remember { mutableStateOf<SesionResumen?>(null) }
+    var porEliminar by remember { mutableStateOf<SesionResumen?>(null) }
 
     val host = remember { SnackbarHostState() }
     LaunchedEffect(Unit) { vm.aviso.collect { host.showSnackbar(it) } }
@@ -294,12 +295,39 @@ fun PantallaSesiones(onRechazar: (Long) -> Unit, onProgramar: () -> Unit, onAbri
                     esMia = s.idObservador == estado.miId,
                     onAbrir = { onAbrir(s.id) },
                     onValidar = { porValidar = s },
-                    onRechazar = { onRechazar(s.id) }
+                    onRechazar = { onRechazar(s.id) },
+                    onEliminar = if (s.estado == EstadoSesion.PROGRAMADA) {
+                        { porEliminar = s }
+                    } else {
+                        null
+                    }
                 )
             }
                 Spacer(Modifier.height(20.dp))
             }
         }
+    }
+
+    porEliminar?.let { s ->
+        AlertDialog(
+            onDismissRequest = { porEliminar = null },
+            title = { Text("Eliminar " + s.codigo) },
+            text = {
+                Text(
+                    "Se borra la programación del " + fechaDiaMes(s.fecha) + " a las " +
+                        s.horaInicioCorta + " en el servidor. Solo se puede si nadie la inició."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    vm.eliminar(s.id)
+                    porEliminar = null
+                }) { Text("Eliminar") }
+            },
+            dismissButton = {
+                TextButton(onClick = { porEliminar = null }) { Text("Cancelar") }
+            }
+        )
     }
 
     porValidar?.let { s ->
@@ -354,7 +382,8 @@ private fun TarjetaSesion(
     esMia: Boolean,
     onAbrir: () -> Unit,
     onValidar: () -> Unit,
-    onRechazar: () -> Unit
+    onRechazar: () -> Unit,
+    onEliminar: (() -> Unit)? = null
 ) {
     TarjetaSeccion(modifier = Modifier.clickable { onAbrir() }) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -394,6 +423,18 @@ private fun TarjetaSesion(
                     else -> "neutro"
                 }
             )
+        }
+
+        if (onEliminar != null) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onEliminar) {
+                    Text(
+                        "Eliminar programación",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
         }
 
         if (sesion.sinPublicar) {

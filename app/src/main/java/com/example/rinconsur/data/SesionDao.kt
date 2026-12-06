@@ -103,6 +103,11 @@ internal class SesionDao(private val helper: FlujoDbHelper) {
             arrayOf(idSesion.toString(), FlujoDbHelper.ESTADO_EN_CURSO.toString())
         )
 
+    fun borrarSesion(idSesion: Long): Int =
+        helper.writableDatabase.delete(
+            "sesion_observacion", "id_sesion = ?", arrayOf(idSesion.toString())
+        )
+
     fun revisarSesion(idSesion: Long, estado: EstadoSesion, idRevisor: Long, motivo: String? = null): Int =
         helper.writableDatabase.update(
             "sesion_observacion",
