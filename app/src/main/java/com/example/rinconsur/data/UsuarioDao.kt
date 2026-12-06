@@ -175,7 +175,8 @@ internal class UsuarioDao(private val helper: FlujoDbHelper) {
         perfil: PerfilUsuario,
         claveHash: String,
         debeCambiarClave: Boolean,
-        codigoVence: String?
+        codigoVence: String?,
+        idServidor: Int? = null
     ): Long? {
         val idRol = idRolDe(perfil) ?: return null
         val formateado = Rut.formatear(rut)
@@ -199,9 +200,16 @@ internal class UsuarioDao(private val helper: FlujoDbHelper) {
             helper.writableDatabase.update("usuario", valores, "id_usuario = ?", arrayOf(existente.id.toString()))
             return existente.id
         }
+        idServidor?.let { if (idLibre(it.toLong())) valores.put("id_usuario", it) }
         val id = helper.writableDatabase.insert("usuario", null, valores)
         return if (id > 0) id else null
     }
+
+    private fun idLibre(id: Long): Boolean =
+        helper.readableDatabase.rawQuery(
+            "SELECT 1 FROM usuario WHERE id_usuario = ?",
+            arrayOf(id.toString())
+        ).use { !it.moveToFirst() }
 
     fun espejarPadron(cuentas: List<com.example.rinconsur.data.remoto.UsuarioRemoto>): Int {
         val db = helper.writableDatabase
@@ -235,6 +243,7 @@ internal class UsuarioDao(private val helper: FlujoDbHelper) {
                     valores.put("rut", rut)
                     valores.put("password_hash", "!")
                     valores.put("debe_cambiar_clave", 1)
+                    c.id?.let { if (idLibre(it.toLong())) valores.put("id_usuario", it) }
                     db.insert("usuario", null, valores)
                 }
                 cambios++

@@ -100,7 +100,8 @@ class NuevaPersonaViewModel(application: Application) : AndroidViewModel(applica
                     perfil = perfil,
                     clave = codigoServidor,
                     debeCambiarClave = true,
-                    codigoVence = repositorio.vencimientoDeCodigo()
+                    codigoVence = repositorio.vencimientoDeCodigo(),
+                    idServidor = usuarioServidor.id
                 )
                 if (id == null) {
                     _errores.value = listOf(

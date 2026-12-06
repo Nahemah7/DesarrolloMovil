@@ -166,7 +166,8 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                             perfil = rol,
                             clave = clave,
                             debeCambiarClave = usuarioRemoto.debeCambiarClave == true,
-                            codigoVence = null
+                            codigoVence = null,
+                            idServidor = usuarioRemoto.id
                         )
                         if (id == null) {
                             mensaje = "La cuenta existe en el servidor, pero no se pudo guardar en este teléfono."

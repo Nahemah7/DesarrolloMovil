@@ -227,7 +227,8 @@ class FlujoRepository(context: Context) {
         perfil: PerfilUsuario,
         clave: String,
         debeCambiarClave: Boolean,
-        codigoVence: String?
+        codigoVence: String?,
+        idServidor: Int? = null
     ): Long? = usuarioDao.guardarDesdeServidor(
         rut = rut,
         nombres = nombres,
@@ -240,7 +241,8 @@ class FlujoRepository(context: Context) {
         perfil = perfil,
         claveHash = Clave.hash(Rut.formatear(rut), clave),
         debeCambiarClave = debeCambiarClave,
-        codigoVence = codigoVence
+        codigoVence = codigoVence,
+        idServidor = idServidor
     )
 
     fun actualizarColaborador(
