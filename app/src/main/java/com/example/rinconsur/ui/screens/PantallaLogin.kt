@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -29,18 +31,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.rinconsur.R
 import com.example.rinconsur.model.PerfilUsuario
 import com.example.rinconsur.ui.components.BotonPrincipal
 import com.example.rinconsur.ui.components.CampoContrasena
 import com.example.rinconsur.ui.components.CampoTexto
 import com.example.rinconsur.ui.components.FondoAcceso
-import com.example.rinconsur.ui.components.MarcaRinconSur
 import com.example.rinconsur.viewmodel.LoginViewModel
 import com.example.rinconsur.ui.theme.Apagado
 import com.example.rinconsur.ui.theme.Aqua
@@ -71,6 +74,14 @@ fun PantallaLogin(onEntrar: (PerfilUsuario, Boolean) -> Unit) {
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            Image(
+                painter = painterResource(id = R.drawable.ic_logo_rincon),
+                contentDescription = "Rincón Sur",
+                modifier = Modifier.size(88.dp)
+            )
+
+            Spacer(Modifier.height(18.dp))
+
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -81,8 +92,6 @@ fun PantallaLogin(onEntrar: (PerfilUsuario, Boolean) -> Unit) {
             ) {
                 Column(Modifier.padding(Dimens.espacioGrande)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        MarcaRinconSur(tamano = 34.dp, color = Marino, acento = Aqua)
-                        Spacer(Modifier.width(10.dp))
                         Text(
                             text = "RINCÓN SUR",
                             style = MaterialTheme.typography.labelMedium,
