@@ -112,16 +112,36 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun entrar(onListo: (PerfilUsuario?, Boolean) -> Unit) {
-        val perfilLocal = entrar()
-        if (perfilLocal != null) {
-            onListo(perfilLocal, _usuario.value?.debeCambiarClave == true)
-            sincronizarPadron()
+        val rutEscrito = _uiState.value.rut
+        val clave = _uiState.value.clave
+        if (Rut.validar(rutEscrito) != null || clave.isBlank()) {
+            entrar()
+            onListo(null, false)
             return
         }
-        if (_uiState.value.errorGeneral == CREDENCIALES) {
-            entrarRemoto(Rut.formatear(_uiState.value.rut), _uiState.value.clave, onListo)
-        } else {
-            onListo(null, false)
+        if (_uiState.value.verificando) return
+        val rut = Rut.formatear(rutEscrito)
+
+        TrabajoDeFondo.alcance.launch {
+            val veredicto = consultarServidor(rut, clave)
+            withContext(Dispatchers.Main) {
+                when (veredicto) {
+                    true -> entrarRemoto(rut, clave, onListo)
+                    false -> {
+                        _uiState.update { it.copy(errorRut = null, errorClave = null, errorGeneral = CREDENCIALES) }
+                        onListo(null, false)
+                    }
+                    null -> {
+                        val perfilLocal = entrar()
+                        if (perfilLocal != null) {
+                            onListo(perfilLocal, _usuario.value?.debeCambiarClave == true)
+                            sincronizarPadron()
+                        } else {
+                            onListo(null, false)
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -203,6 +223,18 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
     }
+
+    private suspend fun consultarServidor(rut: String, clave: String): Boolean? =
+        try {
+            val r = ClienteRemoto(direccion.leer()).autenticacion.entrar(PeticionLogin(rut, clave))
+            when {
+                r.isSuccessful -> true
+                r.code() == 401 || r.code() == 403 -> false
+                else -> null
+            }
+        } catch (e: Exception) {
+            null
+        }
 
     private fun pedirToken(rut: String, clave: String, idUsuario: Long) {
 
