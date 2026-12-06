@@ -89,6 +89,11 @@ class MiSesionViewModel(application: Application) : AndroidViewModel(application
         return true
     }
 
+    fun recargar() {
+        val id = sesion.leer()
+        if (id > 0) sincronizar(id, repositorio.fechaHoy())
+    }
+
     private fun ahora(): String = com.example.rinconsur.data.FechaTienda.hora()
 
     override fun onCleared() {
