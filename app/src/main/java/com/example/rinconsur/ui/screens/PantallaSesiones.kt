@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -65,6 +66,10 @@ import com.example.rinconsur.ui.theme.Marino
 import com.example.rinconsur.ui.theme.Fondo
 import com.example.rinconsur.ui.theme.Tinta
 import com.example.rinconsur.viewmodel.SesionesViewModel
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private fun textoDesfase(minutos: Int): String {
     val absoluto = kotlin.math.abs(minutos)
@@ -100,14 +105,28 @@ fun PantallaSesiones(onRechazar: (Long) -> Unit, onProgramar: () -> Unit, onAbri
 
     val host = remember { SnackbarHostState() }
     LaunchedEffect(Unit) { vm.aviso.collect { host.showSnackbar(it) } }
+    var refrescando by remember { mutableStateOf(false) }
+    val alcance = rememberCoroutineScope()
 
     Scaffold(containerColor = Fondo, snackbarHost = { SnackbarHost(host) }) { pad ->
-        Column(
-            Modifier
-                .padding(pad)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp)
+        PullToRefreshBox(
+            isRefreshing = refrescando,
+            onRefresh = {
+                refrescando = true
+                vm.recargar()
+                alcance.launch {
+                    delay(1200)
+                    refrescando = false
+                }
+            },
+            modifier = Modifier.padding(pad)
         ) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp)
+            ) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = vm::diaAnterior) {
                     Icon(Icons.Filled.KeyboardArrowLeft, contentDescription = "Día anterior", tint = Tinta)
@@ -301,7 +320,8 @@ fun PantallaSesiones(onRechazar: (Long) -> Unit, onProgramar: () -> Unit, onAbri
                     onRechazar = { onRechazar(s.id) }
                 )
             }
-            Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(20.dp))
+            }
         }
     }
 
