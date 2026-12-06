@@ -124,7 +124,25 @@ class SesionesViewModel(application: Application) : AndroidViewModel(application
                 desfaseReloj = desfase,
                 fuente = FuenteDatos.EN_LINEA
             )
+            runCatching { traerPendientes(fecha) }
         }
+    }
+
+    private suspend fun traerPendientes(fecha: String) {
+        val guardado = token.leer() ?: return
+        val remotos = com.example.rinconsur.data.remoto.RepositorioIndicadoresRemoto(direccion.leer(), guardado)
+            .pendientes(fecha) ?: return
+        if (fecha != fechaElegida) return
+        val accesos = repositorio.accesos().associateBy { it.id }
+        val bloques = repositorio.bloques().associateBy { it.id }
+        val textos = remotos.map { p ->
+            (accesos[p.idAcceso]?.codigo ?: "") + " · " +
+                (bloques[p.idBloque]?.horaInicio?.take(5) ?: "") + " · " + p.fecha
+        }
+        _uiState.value = _uiState.value.copy(
+            bloquesPendientes = textos.size,
+            pendienteMasAtrasado = textos.firstOrNull() ?: ""
+        )
     }
 
     fun diaAnterior() = moverDia(-1)

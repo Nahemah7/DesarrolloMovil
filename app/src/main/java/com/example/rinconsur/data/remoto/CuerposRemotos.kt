@@ -42,3 +42,17 @@ data class CatalogoRemoto(
     val id: Long = 0,
     val nombre: String = ""
 )
+
+data class RolRemoto(
+    val id: Long = 0,
+    val codigo: String = "",
+    val nombre: String = "",
+    val descripcion: String = ""
+)
+
+data class PendienteRemoto(
+    val idAcceso: Long = 0,
+    val idBloque: Long = 0,
+    val fecha: String = "",
+    val diasSinMedir: Int = 0
+)

@@ -108,7 +108,7 @@ fun PantallaNuevaPersona(onVolver: () -> Unit) {
 
         Seccion("Perfil y cargo")
         TarjetaSeccion {
-            PerfilUsuario.entries.forEach { perfil ->
+            PerfilUsuario.disponibles().forEach { perfil ->
                 Row(
                     Modifier
                         .fillMaxWidth()

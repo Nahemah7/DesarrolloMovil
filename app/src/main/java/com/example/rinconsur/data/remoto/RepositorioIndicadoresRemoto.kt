@@ -42,6 +42,13 @@ class RepositorioIndicadoresRemoto(
         null
     }
 
+    suspend fun pendientes(fecha: String): List<PendienteRemoto>? = try {
+        val respuesta = cliente.medicion.pendientes(autorizacion, fecha)
+        if (respuesta.isSuccessful) respuesta.body() else null
+    } catch (e: Exception) {
+        null
+    }
+
     suspend fun reporte(fecha: String): ReporteRemoto? = try {
         val respuesta = cliente.medicion.reporte(autorizacion, fecha)
         if (respuesta.isSuccessful) respuesta.body() else null

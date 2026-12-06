@@ -60,6 +60,9 @@ interface ApiUsuarios {
         @retrofit2.http.Header("Authorization") autorizacion: String
     ): Response<List<UsuarioRemoto>>
 
+    @GET("api/usuarios/roles")
+    suspend fun roles(@retrofit2.http.Header("Authorization") autorizacion: String): Response<List<RolRemoto>>
+
     @GET("api/usuarios/observadores")
     suspend fun observadores(
         @retrofit2.http.Header("Authorization") autorizacion: String
@@ -128,6 +131,12 @@ interface ApiMedicion {
         @retrofit2.http.Header("Authorization") autorizacion: String,
         @Path("id") id: Long
     ): Response<Unit>
+
+    @GET("api/indicadores/pendientes/{fecha}")
+    suspend fun pendientes(
+        @retrofit2.http.Header("Authorization") autorizacion: String,
+        @Path("fecha") fecha: String
+    ): Response<List<PendienteRemoto>>
 
     @GET("api/metas/{anio}/{mes}")
     suspend fun meta(

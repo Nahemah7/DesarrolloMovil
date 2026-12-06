@@ -1,5 +1,7 @@
 package com.example.rinconsur.model
 
+import com.example.rinconsur.data.RolesDelServidor
+
 enum class PerfilUsuario(
     val codigo: String,
     val femenino: String,
@@ -20,5 +22,7 @@ enum class PerfilUsuario(
 
     companion object {
         fun porCodigo(codigo: String): PerfilUsuario? = entries.firstOrNull { it.codigo == codigo }
+
+        fun disponibles(): List<PerfilUsuario> = entries.filter { RolesDelServidor.existe(it.codigo) }
     }
 }
