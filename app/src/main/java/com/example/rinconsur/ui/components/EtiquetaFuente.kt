@@ -24,6 +24,7 @@ fun EtiquetaFuente(fuente: FuenteDatos) {
     val texto = when (fuente) {
         FuenteDatos.EN_LINEA -> "En línea"
         FuenteDatos.SIN_SESION -> "Sin sesión en el servidor"
+        FuenteDatos.SIN_RESPUESTA -> "Sin respuesta del servidor"
         FuenteDatos.LOCAL -> "Local"
     }
     Box(

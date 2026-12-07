@@ -94,9 +94,19 @@ class CargaDiaViewModel(application: Application) : AndroidViewModel(application
             return false
         }
         val tokenGuardado = tokens.leer()
-        if (tokenGuardado != null) {
+        if (tokenGuardado == null) {
+            _aviso.tryEmit(
+                "Quedó guardado en este teléfono, pero sin sesión en el servidor: " +
+                    "vuelve a entrar con conexión para enviarlo."
+            )
+        } else {
             com.example.rinconsur.data.remoto.TrabajoDeFondo.alcance.launch {
-                com.example.rinconsur.data.remoto.RepositorioCargaRemoto(direccion.leer(), tokenGuardado).guardar(carga)
+                val enviado = com.example.rinconsur.data.remoto.RepositorioCargaRemoto(direccion.leer(), tokenGuardado)
+                    .guardar(carga)
+                _aviso.tryEmit(
+                    if (enviado) "El día también quedó en el servidor."
+                    else "Quedó en este teléfono, pero el servidor no lo recibió: revisa la conexión y vuelve a guardar."
+                )
             }
         }
         cargar()

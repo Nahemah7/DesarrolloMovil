@@ -21,7 +21,8 @@ data class SesionResumen(
     val transito: Int = 0,
     val visita: Int = 0,
     val noDeterminado: Int = 0,
-    val pctTransito: Double? = null
+    val pctTransito: Double? = null,
+    val idBloque: Long = 0
 ) {
     val horaInicioCorta: String get() = horaInicioProg.take(5)
     val horaFinCorta: String get() = horaFinProg.take(5)

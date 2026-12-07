@@ -32,10 +32,28 @@ class IndicadoresViewModelTest {
     @Test
     fun onSemanaAnterior_retrocedeUnaSemana() {
         vm.onPeriodo(TipoPeriodo.HABILES)
-        val antes = vm.uiState.value.posicionSemana
+        val antes = vm.uiState.value.semana!!
 
         vm.onSemanaAnterior()
 
-        assertEquals(antes + 1, vm.uiState.value.posicionSemana)
+        val despues = vm.uiState.value.semana!!
+        assertEquals(java.time.LocalDate.parse(antes.desde).minusDays(7).toString(), despues.desde)
+    }
+
+    @Test
+    fun onSemana_conUnaFechaSaltaASuSemana() {
+        vm.onSemana(java.time.LocalDate.of(2026, 10, 24))
+
+        val semana = vm.uiState.value.semana!!
+        assertEquals("2026-10-19", semana.desde)
+        assertEquals("2026-10-25", semana.hasta)
+    }
+
+    @Test
+    fun onTodasLasSemanas_quitaElFiltroDeSemana() {
+        vm.onPeriodo(TipoPeriodo.HABILES)
+        vm.onTodasLasSemanas()
+
+        assertEquals(null, vm.uiState.value.semana)
     }
 }

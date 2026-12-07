@@ -62,6 +62,7 @@ data class ReporteJefatura(
     val deEjemplo: Boolean = false,
     val meses: List<ConversionMes> = emptyList(),
     val horas: List<HoraPunta> = emptyList(),
+    val bloques: List<String> = emptyList(),
     val porRango: List<GrupoConteo> = emptyList(),
     val porCompania: List<GrupoConteo> = emptyList(),
     val compras: List<GrupoConteo> = emptyList()
@@ -70,6 +71,14 @@ data class ReporteJefatura(
 
     val horaPunta: HoraPunta?
         get() = horas.filter { it.medido }.maxByOrNull { it.transito }
+
+    val bloquePunta: HoraPunta?
+        get() = horas.filter { it.ingresos > 0 }.maxByOrNull { it.ingresos }
+
+    val ejeDeBloques: List<String>
+        get() = if (bloques.isNotEmpty()) bloques else horas.map { it.hora }
+
+    fun ingresosDelBloque(hora: String): Int = horas.firstOrNull { it.hora == hora }?.ingresos ?: 0
 }
 
 fun formatoPorcentaje(valor: Double): String =

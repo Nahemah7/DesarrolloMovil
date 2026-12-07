@@ -1,7 +1,9 @@
 package com.example.rinconsur.data.remoto
 
+import com.example.rinconsur.model.MedicionPeriodo
 import com.example.rinconsur.model.PersonalRendimiento
 import com.example.rinconsur.model.IndicadoresDia
+import com.example.rinconsur.model.SesionResumen
 import com.example.rinconsur.model.OrigenTransito
 import com.example.rinconsur.model.TransitoPorAcceso
 
@@ -12,18 +14,61 @@ class RepositorioIndicadoresRemoto(
     private val cliente = ClienteRemoto(direccion)
     private val autorizacion = "Bearer " + token
 
-    suspend fun delDia(fecha: String): IndicadoresDia? = try {
+    suspend fun delDia(fecha: String): IndicadoresDia? = when (val consulta = consultaDelDia(fecha)) {
+        is ConsultaIndicadores.Cifras -> consulta.datos
+        else -> null
+    }
+
+    suspend fun delPeriodo(tipoDia: String, desde: String? = null, hasta: String? = null): IndicadoresDia? =
+        when (val consulta = consultaDelPeriodo(tipoDia, desde, hasta)) {
+            is ConsultaIndicadores.Cifras -> consulta.datos
+            else -> null
+        }
+
+    suspend fun consultaDelDia(fecha: String): ConsultaIndicadores = try {
         val respuesta = cliente.medicion.indicadorDelDia(autorizacion, fecha)
-        if (respuesta.isSuccessful) respuesta.body()?.let { it.aIndicadores(fecha, fecha) } else null
+        when {
+            respuesta.code() == 401 -> ConsultaIndicadores.SesionVencida
+            !respuesta.isSuccessful -> ConsultaIndicadores.SinRespuesta
+            respuesta.body() == null -> ConsultaIndicadores.SinCifras
+            else -> ConsultaIndicadores.Cifras(respuesta.body()!!.aIndicadores(fecha, fecha))
+        }
+    } catch (e: Exception) {
+        ConsultaIndicadores.SinRespuesta
+    }
+
+    suspend fun consultaDelPeriodo(tipoDia: String, desde: String? = null, hasta: String? = null): ConsultaIndicadores =
+        try {
+            val respuesta = cliente.medicion.indicadoresDelTipo(autorizacion, tipoDia, desde, hasta)
+            when {
+                respuesta.code() == 401 -> ConsultaIndicadores.SesionVencida
+            !respuesta.isSuccessful -> ConsultaIndicadores.SinRespuesta
+                respuesta.body() == null -> ConsultaIndicadores.SinCifras
+                else -> ConsultaIndicadores.Cifras(
+                    respuesta.body()!!.aIndicadores(desde ?: respuesta.body()!!.desde ?: "", hasta ?: respuesta.body()!!.hasta ?: "")
+                )
+            }
+        } catch (e: Exception) {
+            ConsultaIndicadores.SinRespuesta
+        }
+
+    suspend fun medicionDelPeriodo(tipoDia: String, desde: String?, hasta: String?): MedicionPeriodo? = try {
+        val respuesta = cliente.medicion.medicionDelPeriodo(autorizacion, tipoDia, desde, hasta)
+        respuesta.body()?.let {
+            MedicionPeriodo(
+                personas = (it.personas ?: 0L).toInt(),
+                bloques = it.bloques ?: 0,
+                dias = it.dias ?: 0,
+                sesionesValidadas = it.sesionesValidadas ?: 0
+            )
+        }
     } catch (e: Exception) {
         null
     }
 
-    suspend fun delPeriodo(tipoDia: String, desde: String? = null, hasta: String? = null): IndicadoresDia? = try {
-        val respuesta = cliente.medicion.indicadoresDelTipo(autorizacion, tipoDia, desde, hasta)
-        if (respuesta.isSuccessful) {
-            respuesta.body()?.let { it.aIndicadores(desde ?: it.desde ?: "", hasta ?: it.hasta ?: "") }
-        } else null
+    suspend fun sesionesDeFecha(fecha: String): List<SesionResumen>? = try {
+        val respuesta = cliente.medicion.sesionesDelDia(autorizacion, fecha)
+        if (respuesta.isSuccessful) respuesta.body()?.map { it.aResumen() } else null
     } catch (e: Exception) {
         null
     }
@@ -57,7 +102,7 @@ class RepositorioIndicadoresRemoto(
     }
 
     private fun AccesoMedidoRemoto.aTransito() = TransitoPorAcceso(
-        acceso = "A" + idAcceso,
+        acceso = if (idAcceso == 0) "Sin repartir" else "A" + idAcceso,
         ingresos = ingresos.toInt(),
 
         transitoEstimado = transito?.toDouble(),
@@ -104,4 +149,14 @@ class RepositorioIndicadoresRemoto(
     } catch (e: Exception) {
         null
     }
+}
+
+sealed interface ConsultaIndicadores {
+    data class Cifras(val datos: IndicadoresDia) : ConsultaIndicadores
+
+    data object SinCifras : ConsultaIndicadores
+
+    data object SinRespuesta : ConsultaIndicadores
+
+    data object SesionVencida : ConsultaIndicadores
 }

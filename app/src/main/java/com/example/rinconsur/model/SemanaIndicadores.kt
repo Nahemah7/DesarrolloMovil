@@ -2,6 +2,24 @@ package com.example.rinconsur.model
 
 data class SemanaIndicadores(val desde: String, val hasta: String) {
 
+    fun anterior(): SemanaIndicadores = desplazada(-7L)
+
+    fun siguiente(): SemanaIndicadores = desplazada(7L)
+
+    private fun desplazada(dias: Long): SemanaIndicadores {
+        val d = java.time.LocalDate.parse(desde).plusDays(dias)
+        return de(d)
+    }
+
+    companion object {
+        fun de(fecha: java.time.LocalDate): SemanaIndicadores {
+            val lunes = fecha.with(
+                java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY)
+            )
+            return SemanaIndicadores(lunes.toString(), lunes.plusDays(6).toString())
+        }
+    }
+
     val etiqueta: String
         get() {
             val d1 = diaDe(desde)

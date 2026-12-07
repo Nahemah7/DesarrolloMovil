@@ -112,7 +112,17 @@ internal class IndicadorDao(private val helper: FlujoDbHelper) {
         ).use { c ->
             while (c.moveToNext()) lista.add(c.texto("desde") to c.texto("hasta"))
         }
-        return lista
+        val actual = semanaDe(FechaTienda.hoy())
+        if (lista.none { it.first == actual.first }) {
+            lista.add(actual)
+        }
+        return lista.sortedByDescending { it.first }
+    }
+
+    private fun semanaDe(fecha: String): Pair<String, String> {
+        val dia = java.time.LocalDate.parse(fecha)
+        val lunes = dia.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
+        return lunes.toString() to lunes.plusDays(6).toString()
     }
 
     fun transitoPorAccesoDeTipo(tipo: String, desde: String? = null, hasta: String? = null): List<TransitoPorAcceso> {
@@ -225,8 +235,9 @@ internal class IndicadorDao(private val helper: FlujoDbHelper) {
         db.rawQuery(
             "SELECT hora_inicio AS hora, SUM(ingresos) AS ingresos, SUM(transito_estimado) AS transito, " +
                 "SUM(CASE WHEN origen = 'medido' THEN 1 ELSE 0 END) AS medidos, COUNT(*) AS bloques " +
-                "FROM v_transito_bloque GROUP BY hora_inicio ORDER BY hora_inicio",
-            arrayOf()
+                "FROM v_transito_bloque WHERE substr(fecha, 1, 7) = ? " +
+                "GROUP BY hora_inicio ORDER BY hora_inicio",
+            arrayOf(periodo)
         ).use { c ->
             while (c.moveToNext()) {
                 horas.add(
@@ -256,6 +267,11 @@ internal class IndicadorDao(private val helper: FlujoDbHelper) {
             return lista
         }
 
+        val bloquesDelDia = mutableListOf<String>()
+        db.rawQuery("SELECT hora_inicio FROM bloque_horario ORDER BY id_bloque", arrayOf()).use { c ->
+            while (c.moveToNext()) bloquesDelDia.add(c.texto("hora_inicio").take(5))
+        }
+
         return ReporteJefatura(
             deEjemplo = helper.readableDatabase.rawQuery(
                 "SELECT valor FROM configuracion WHERE clave = 'datos_ejemplo'", arrayOf()
@@ -269,6 +285,7 @@ internal class IndicadorDao(private val helper: FlujoDbHelper) {
             ),
             meses = meses,
             horas = horas,
+            bloques = bloquesDelDia,
             porRango = grupos("rango_etario", "cantidad DESC"),
             porCompania = grupos("compania", "cantidad DESC"),
             compras = grupos(

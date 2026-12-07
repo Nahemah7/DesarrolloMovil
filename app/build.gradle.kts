@@ -23,8 +23,8 @@ android {
         applicationId = "com.example.rinconsur"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 9
+        versionName = "06-12.9"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

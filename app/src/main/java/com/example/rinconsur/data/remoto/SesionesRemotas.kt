@@ -16,5 +16,6 @@ fun SesionRemota.aResumen(): SesionResumen = SesionResumen(
     registrosValidos = (registros ?: 0L).toInt(),
     inicioReal = inicioReal?.replace("T", " ")?.take(19),
     finReal = finReal?.replace("T", " ")?.take(19),
-    idRemoto = id?.toLong()
+    idRemoto = id?.toLong(),
+    idBloque = idBloque?.toLong() ?: 0L
 )

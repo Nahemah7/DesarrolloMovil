@@ -55,7 +55,10 @@ import com.example.rinconsur.ui.theme.Superficie
 import com.example.rinconsur.ui.theme.Dimens
 
 @Composable
-fun PantallaLogin(onEntrar: (PerfilUsuario, Boolean) -> Unit) {
+fun PantallaLogin(
+    onEntrar: (PerfilUsuario, Boolean) -> Unit,
+    onConexion: () -> Unit = {}
+) {
     var recuperando by rememberSaveable { mutableStateOf(false) }
     if (recuperando) {
         PantallaRecuperar(onVolver = { recuperando = false })
@@ -189,6 +192,16 @@ fun PantallaLogin(onEntrar: (PerfilUsuario, Boolean) -> Unit) {
                 }
             }
 
+            Spacer(Modifier.height(Dimens.espacioChico))
+
+            TextButton(onClick = onConexion, modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = "Conexión al servidor",
+                    color = Superficie.copy(alpha = 0.86f),
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+
             Spacer(Modifier.height(Dimens.espacioMedio))
 
             Text(
@@ -197,6 +210,15 @@ fun PantallaLogin(onEntrar: (PerfilUsuario, Boolean) -> Unit) {
                 color = Superficie.copy(alpha = 0.72f),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = Dimens.espacioChico)
+            )
+
+            Spacer(Modifier.height(Dimens.espacioMini))
+
+            Text(
+                text = "Versión " + com.example.rinconsur.BuildConfig.VERSION_NAME,
+                style = MaterialTheme.typography.labelSmall,
+                color = Superficie.copy(alpha = 0.45f),
+                textAlign = TextAlign.Center
             )
         }
     }

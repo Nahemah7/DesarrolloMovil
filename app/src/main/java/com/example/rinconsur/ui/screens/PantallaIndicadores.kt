@@ -16,12 +16,15 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -40,6 +43,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.rinconsur.model.EstadoSesion
 import com.example.rinconsur.model.IndicadoresDia
+import com.example.rinconsur.model.FuenteDatos
+
 import com.example.rinconsur.model.TipoPeriodo
 import com.example.rinconsur.ui.components.EtiquetaFuente
 import com.example.rinconsur.ui.components.BarraPorcentaje
@@ -83,6 +88,7 @@ fun PantallaIndicadores(onIrA: (String) -> Unit) {
     val esHoy = state.periodo == TipoPeriodo.HOY
     val bloques = state.bloquesDelDia
     var detalleAbierto by remember { mutableStateOf(false) }
+    var calendarioAbierto by remember { mutableStateOf(false) }
     var refrescando by remember { mutableStateOf(false) }
     val corrutina = rememberCoroutineScope()
 
@@ -114,31 +120,47 @@ fun PantallaIndicadores(onIrA: (String) -> Unit) {
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = Dimens.espacioPantalla)
             ) {
-            if (!esHoy && state.semanas.isNotEmpty()) {
+            if (!esHoy) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = { vm.onSemanaAnterior() }, enabled = state.haySemanaAnterior) {
+                    IconButton(onClick = { vm.onSemanaAnterior() }) {
                         Icon(
                             Icons.Filled.KeyboardArrowLeft,
                             contentDescription = "Semana anterior",
-                            tint = if (state.haySemanaAnterior) Tinta else Apagado
+                            tint = Tinta
                         )
                     }
-                    Text(
-                        text = state.semanaElegida?.titulo ?: "Todas las semanas",
-                        style = MaterialTheme.typography.titleSmall,
-                        color = Tinta,
-                        textAlign = TextAlign.Center,
+                    TextButton(
+                        onClick = { calendarioAbierto = true },
                         modifier = Modifier.weight(1f)
-                    )
-                    IconButton(onClick = { vm.onSemanaSiguiente() }, enabled = state.haySemanaSiguiente) {
+                    ) {
+                        Text(
+                            text = state.semanaElegida?.titulo ?: "Elegir semana",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = Tinta,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                    IconButton(onClick = { vm.onSemanaSiguiente() }, enabled = state.puedeAvanzarSemana) {
                         Icon(
                             Icons.Filled.KeyboardArrowRight,
                             contentDescription = "Semana siguiente",
-                            tint = if (state.haySemanaSiguiente) Tinta else Apagado
+                            tint = if (state.puedeAvanzarSemana) Tinta else Apagado
+                        )
+                    }
+                }
+                if (state.semanaElegida != null) {
+                    TextButton(
+                        onClick = { vm.onTodasLasSemanas() },
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    ) {
+                        Text(
+                            text = "Ver todas las semanas",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Marino
                         )
                     }
                 }
@@ -169,6 +191,20 @@ fun PantallaIndicadores(onIrA: (String) -> Unit) {
                     modifier = Modifier.weight(1f)
                 )
                 EtiquetaFuente(state.fuente)
+            }
+
+            if (state.fuente != FuenteDatos.EN_LINEA) {
+                Spacer(Modifier.height(Dimens.espacioChico))
+                Nota(
+                    when (state.fuente) {
+                        FuenteDatos.SIN_SESION ->
+                            "Estos números son los guardados en este teléfono: la sesión del servidor no está activa. " +
+                                "Cierra sesión y vuelve a entrar con conexión."
+                        FuenteDatos.SIN_RESPUESTA ->
+                            "No se pudo consultar el servidor, así que se muestran los datos guardados en este teléfono."
+                        else -> "Se muestran los datos guardados en este teléfono."
+                    }
+                )
             }
 
             Spacer(Modifier.height(Dimens.espacioChico))
@@ -345,6 +381,37 @@ fun PantallaIndicadores(onIrA: (String) -> Unit) {
 
             Spacer(Modifier.height(Dimens.espacioGrande))
             }
+        }
+    }
+
+    if (calendarioAbierto) {
+        val base = runCatching {
+            java.time.LocalDate.parse(state.semanaElegida?.desde ?: state.fecha)
+        }.getOrElse { java.time.LocalDate.now() }
+        val seleccion = rememberDatePickerState(
+            initialSelectedDateMillis = base.atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+        )
+        DatePickerDialog(
+            onDismissRequest = { calendarioAbierto = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    seleccion.selectedDateMillis?.let { ms ->
+                        vm.onSemana(
+                            java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneOffset.UTC).toLocalDate()
+                        )
+                    }
+                    calendarioAbierto = false
+                }) {
+                    Text("Ver esa semana")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { calendarioAbierto = false }) {
+                    Text("Cancelar")
+                }
+            }
+        ) {
+            DatePicker(state = seleccion)
         }
     }
 }

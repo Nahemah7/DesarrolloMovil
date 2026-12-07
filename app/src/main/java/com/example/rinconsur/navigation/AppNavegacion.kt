@@ -133,6 +133,7 @@ fun AppNavegacion() {
 
             composable(Ruta.Login.ruta) {
                 PantallaLogin(
+                    onConexion = { navController.navigate(Ruta.Conexion.ruta) },
                     onEntrar = { perfil, pendiente ->
 
                         val destino = if (pendiente) Ruta.PrimerAcceso.ruta else inicioDe(perfil)

@@ -21,6 +21,7 @@ fun ReporteRemoto.aReporteJefatura(bloques: List<BloqueHorario>): ReporteJefatur
             dias = meta?.dias ?: 0
         ),
         deEjemplo = false,
+        bloques = bloques.sortedBy { it.id }.map { it.horaInicioCorta },
         meses = meses.map { ConversionMes(it.mes, it.ingresos, it.boletas, it.conversion, it.dias) },
         horas = horas.map {
             HoraPunta(

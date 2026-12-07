@@ -9,6 +9,13 @@ import com.example.rinconsur.navigation.AppNavegacion
 import com.example.rinconsur.ui.theme.RinconSurTheme
 
 class MainActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: android.content.Context) {
+        val configuracion = android.content.res.Configuration(newBase.resources.configuration)
+        configuracion.setLocale(java.util.Locale("es", "CL"))
+        super.attachBaseContext(newBase.createConfigurationContext(configuracion))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
 
         installSplashScreen()

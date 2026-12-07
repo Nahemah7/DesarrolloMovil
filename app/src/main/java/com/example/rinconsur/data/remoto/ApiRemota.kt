@@ -250,6 +250,14 @@ interface ApiMedicion {
         @Path("fecha") fecha: String
     ): Response<ReporteRemoto>
 
+    @GET("api/indicadores/medicion")
+    suspend fun medicionDelPeriodo(
+        @retrofit2.http.Header("Authorization") autorizacion: String,
+        @retrofit2.http.Query("tipoDia") tipoDia: String,
+        @retrofit2.http.Query("desde") desde: String?,
+        @retrofit2.http.Query("hasta") hasta: String?
+    ): Response<MedicionRemota>
+
     @GET("api/indicadores/{fecha}/accesos")
     suspend fun accesosDelDia(
         @retrofit2.http.Header("Authorization") autorizacion: String,
@@ -432,4 +440,11 @@ data class EventoRemoto(
     val idUsuarioRegistra: Int = 0,
     val anulado: Boolean = false,
     val motivoAnulacion: String? = null
+)
+
+data class MedicionRemota(
+    val personas: Long?,
+    val bloques: Int?,
+    val dias: Int?,
+    val sesionesValidadas: Int?
 )

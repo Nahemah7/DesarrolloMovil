@@ -31,7 +31,7 @@ data class RegistroUiState(
             (clasificacion != Clasificacion.TRANSITO || destino != null)
 }
 
-enum class FuenteDatos { LOCAL, EN_LINEA, SIN_SESION }
+enum class FuenteDatos { LOCAL, EN_LINEA, SIN_SESION, SIN_RESPUESTA }
 
 data class SesionesUiState(
     val sesiones: List<SesionResumen> = emptyList(),
@@ -76,18 +76,15 @@ data class IndicadoresUiState(
     val fecha: String = "",
     val sesionesHoy: List<SesionResumen> = emptyList(),
     val hayDatosEnHabiles: Boolean = false,
-    val semanas: List<SemanaIndicadores> = emptyList(),
-    val posicionSemana: Int = 0,
+    val semana: SemanaIndicadores? = null,
+    val puedeAvanzarSemana: Boolean = false,
     val deEjemplo: Boolean = false,
     val medicion: MedicionPeriodo = MedicionPeriodo(),
     val bloquesDelDia: Int = 11,
     val fuente: FuenteDatos = FuenteDatos.LOCAL
 ) {
     val semanaElegida: SemanaIndicadores?
-        get() = semanas.getOrNull(posicionSemana - 1)
-
-    val haySemanaAnterior: Boolean get() = posicionSemana < semanas.size
-    val haySemanaSiguiente: Boolean get() = posicionSemana > 0
+        get() = semana
 }
 
 data class EventoUiState(

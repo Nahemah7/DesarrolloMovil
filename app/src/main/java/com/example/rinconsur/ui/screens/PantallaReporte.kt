@@ -43,6 +43,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.rinconsur.model.formatoPorcentaje
+import com.example.rinconsur.model.FuenteDatos
+
 import com.example.rinconsur.ui.components.EtiquetaFuente
 import com.example.rinconsur.ui.components.AnilloProgreso
 import com.example.rinconsur.ui.components.BarrasVerticales
@@ -112,6 +114,19 @@ fun PantallaReporte() {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 EtiquetaFuente(fuente)
+            }
+            if (fuente != FuenteDatos.EN_LINEA) {
+                Spacer(Modifier.height(Dimens.espacioMini))
+                Nota(
+                    when (fuente) {
+                        FuenteDatos.SIN_SESION ->
+                            "Estos números son los guardados en este teléfono: la sesión del servidor no está activa. " +
+                                "Cierra sesión y vuelve a entrar con conexión."
+                        FuenteDatos.SIN_RESPUESTA ->
+                            "No se pudo consultar el servidor, así que se muestran los datos guardados en este teléfono."
+                        else -> "Se muestran los datos guardados en este teléfono."
+                    }
+                )
             }
             Spacer(Modifier.height(Dimens.espacioMini))
 
@@ -195,18 +210,25 @@ fun PantallaReporte() {
 
             Seccion("Horas punta")
             TarjetaSeccion {
-                if (r.horas.isEmpty()) {
+                val eje = r.ejeDeBloques
+                if (eje.isEmpty()) {
                     Nota("Sin ingresos cargados para calcular horas punta.")
                 } else {
                     BarrasVerticales(
-                        datos = r.horas.map { hora -> hora.hora to hora.transito },
-                        indiceDestacado = r.horas.indexOfFirst { it.hora == r.horaPunta?.hora }.takeIf { it >= 0 }
+                        datos = eje.map { hora -> hora to r.ingresosDelBloque(hora) },
+                        alto = 170,
+                        indiceDestacado = r.bloquePunta?.let { punta -> eje.indexOf(punta.hora) }
+                            ?.takeIf { it >= 0 }
                     )
-                    if (r.horaPunta != null) {
-                        Nota("Mayor tránsito medido: " + r.horaPunta!!.hora + " con " +
-                            r.horaPunta!!.transito + " personas.")
+                    val punta = r.bloquePunta
+                    if (punta != null) {
+                        Nota("Hora de mayor flujo del mes: " + punta.hora + " con " +
+                            punta.ingresos + " personas. Los bloques sin carga aparecen en cero.")
                     } else {
-                        Nota("Todavía no hay horas con tránsito medido: las barras aparecen cuando exista una sesión validada.")
+                        Nota("Todavía no hay ingresos cargados: la tienda debe cargar los bloques del día para que aparezcan las barras.")
+                    }
+                    r.horaPunta?.let { medida ->
+                        Nota("Tránsito medido: " + medida.hora + " con " + medida.transito + " personas.")
                     }
                 }
             }
