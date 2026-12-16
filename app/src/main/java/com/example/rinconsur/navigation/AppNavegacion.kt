@@ -79,7 +79,7 @@ fun AppNavegacion() {
     val volver: (() -> Unit)? =
         if (esRaiz(rutaActual, opciones)) null else ({ navController.navigateUp() })
 
-    val conBarra = rutaActual != Ruta.Login.ruta
+    val conBarra = rutaActual != Ruta.Login.ruta && rutaActual != Ruta.Conexion.ruta
 
     Scaffold(
         containerColor = Fondo,

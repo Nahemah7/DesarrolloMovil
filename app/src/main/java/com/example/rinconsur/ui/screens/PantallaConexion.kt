@@ -26,6 +26,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.width
+import com.example.rinconsur.ui.theme.Marino
 import com.example.rinconsur.ui.components.BarraApp
 import com.example.rinconsur.ui.components.BotonPrincipal
 import com.example.rinconsur.ui.components.CampoTexto
@@ -54,7 +60,17 @@ fun PantallaConexion(onVolver: () -> Unit) {
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = Dimens.espacioPantalla)
         ) {
-            BarraApp(titulo = "Conexión", subtitulo = "La app con el servidor del equipo")
+            BarraApp(
+                titulo = "Conexión",
+                subtitulo = "La app con el servidor del equipo",
+                accion = {
+                    TextButton(onClick = onVolver) {
+                        Icon(Icons.Filled.ArrowBack, contentDescription = null, tint = Marino)
+                        Spacer(Modifier.width(4.dp))
+                        Text("Volver", color = Marino)
+                    }
+                }
+            )
 
             Spacer(Modifier.height(Dimens.espacioChico))
 
